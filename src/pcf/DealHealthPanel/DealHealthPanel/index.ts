@@ -1,17 +1,19 @@
 import { IInputs, IOutputs } from "./generated/ManifestTypes";
 import * as React from "react";
+import { DealHealthView } from "./components/DealHealthView";
 import {
     DATETIME_BEHAVIOR_TIMEZONE_INDEPENDENT,
-    DealHealthEvaluation,
     DealHealthInput,
-    evaluateDealHealth,
     extractDateOnlyParts,
     extractLastProgressUtc,
 } from "./logic/dealHealth";
+import { UTC_REFRESH_INTERVAL_MS, UtcClockController } from "./logic/utcClockController";
 
 interface DateMetadataWithBehavior {
     readonly Behavior?: number;
 }
+
+let instanceCounter = 0;
 
 /**
  * Extracts the six exact PCF01 manifest inputs (§8.5) into pure BR30 evaluation inputs.
@@ -38,12 +40,19 @@ function buildDealHealthInput(context: ComponentFramework.Context<IInputs>): Dea
 
 /**
  * PCF01 — DealHealthPanel (read-only virtual React control).
- * Strictly read-only: never invokes notifyOutputChanged and getOutputs() always returns {}.
- * Full accessible Fluent UI card and <=1/min UTC timer are added in M4 Step 2.
+ * - Strictly read-only: ignores notifyOutputChanged and getOutputs() always returns {}.
+ * - Recalculates on bound-value change and via a single <=1/min UTC clock timer.
+ * - Releases the timer and all listeners cleanly in destroy().
+ * - Performs zero independent Dataverse fetches and uses zero external CDN dependencies.
  */
 export class DealHealthPanel implements ComponentFramework.ReactControl<IInputs, IOutputs> {
+    private readonly clockController: UtcClockController;
+    private readonly instanceId: string;
+
     constructor() {
-        // Strictly read-only control; no outbound field-write callback retained.
+        instanceCounter += 1;
+        this.instanceId = `vn-deal-health-${instanceCounter}`;
+        this.clockController = new UtcClockController(UTC_REFRESH_INTERVAL_MS);
     }
 
     public init(
@@ -56,17 +65,12 @@ export class DealHealthPanel implements ComponentFramework.ReactControl<IInputs,
 
     public updateView(context: ComponentFramework.Context<IInputs>): React.ReactElement {
         const input = buildDealHealthInput(context);
-        const evaluation: DealHealthEvaluation = evaluateDealHealth(input, new Date());
 
-        return React.createElement(
-            "section",
-            {
-                role: "region",
-                "aria-label": `Deal Health: ${evaluation.status}`,
-            },
-            React.createElement("strong", null, evaluation.status),
-            React.createElement("p", null, evaluation.summary)
-        );
+        return React.createElement(DealHealthView, {
+            input,
+            clockController: this.clockController,
+            instanceId: this.instanceId,
+        });
     }
 
     public getOutputs(): IOutputs {
@@ -75,6 +79,7 @@ export class DealHealthPanel implements ComponentFramework.ReactControl<IInputs,
     }
 
     public destroy(): void {
-        // Cleanup hook ready for Step 2 UTC timer teardown.
+        // Mandatory §8.5 guarantee: release timers and listeners cleanly on control teardown.
+        this.clockController.dispose();
     }
 }

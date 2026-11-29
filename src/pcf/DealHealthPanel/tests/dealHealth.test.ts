@@ -12,6 +12,11 @@ import {
     extractDateOnlyParts,
     extractLastProgressUtc,
 } from "../DealHealthPanel/logic/dealHealth";
+import {
+    TimerScheduler,
+    UTC_REFRESH_INTERVAL_MS,
+    UtcClockController,
+} from "../DealHealthPanel/logic/utcClockController";
 
 const UTC_NOW = new Date("2026-11-29T12:00:00.000Z");
 
@@ -49,9 +54,9 @@ describe("PCF01 DealHealthPanel — BR30 deterministic risk engine", () => {
     it("treats exact UTC Today for Expected Close and Next Follow-up and exact 14.000d Last Progress as Healthy (boundary)", () => {
         const result = evaluateDealHealth(
             makeHealthyInput({
-                expectedCloseDate: { year: 2026, month: 11, day: 29 }, // exactly UTC Today -> not before Today
-                nextFollowupDate: { year: 2026, month: 11, day: 29 },  // exactly UTC Today -> not before Today
-                lastProgressOnUtc: new Date("2026-11-15T12:00:00.000Z"), // exactly 14.000 days -> not > 14 days
+                expectedCloseDate: { year: 2026, month: 11, day: 29 },
+                nextFollowupDate: { year: 2026, month: 11, day: 29 },
+                lastProgressOnUtc: new Date("2026-11-15T12:00:00.000Z"),
             }),
             UTC_NOW
         );
@@ -78,7 +83,7 @@ describe("PCF01 DealHealthPanel — BR30 deterministic risk engine", () => {
     it("flags At Risk when Last Progress On is strictly more than 14 days before UTC as-of instant (14d + 1s)", () => {
         const result = evaluateDealHealth(
             makeHealthyInput({
-                lastProgressOnUtc: new Date("2026-11-15T11:59:59.000Z"), // 14 days + 1 second ago
+                lastProgressOnUtc: new Date("2026-11-15T11:59:59.000Z"),
             }),
             UTC_NOW
         );
@@ -183,8 +188,8 @@ describe("PCF01 DealHealthPanel — BR30 deterministic risk engine", () => {
     it("preserves detected risk signals while still reporting Data unavailable when another required date is missing", () => {
         const result = evaluateDealHealth(
             makeHealthyInput({
-                expectedCloseDate: { year: 2026, month: 11, day: 10 }, // overdue
-                lastProgressOnUtc: null, // missing required fact
+                expectedCloseDate: { year: 2026, month: 11, day: 10 },
+                lastProgressOnUtc: null,
             }),
             UTC_NOW
         );
@@ -226,19 +231,18 @@ describe("PCF01 DealHealthPanel — BR30 deterministic risk engine", () => {
         );
         assert.equal(
             diffCalendarDays({ year: 2028, month: 3, day: 1 }, { year: 2028, month: 2, day: 28 }),
-            2 // 2028 is a leap year
+            2
         );
     });
 
     it("extracts DateOnly parts from UCI local-midnight Dates without timezone-shift regression", () => {
-        const localMidnight = new Date(2026, 10, 29, 0, 0, 0); // Nov 29, 2026 local midnight
+        const localMidnight = new Date(2026, 10, 29, 0, 0, 0);
         assert.deepEqual(extractDateOnlyParts(localMidnight), { year: 2026, month: 11, day: 29 });
         assert.equal(extractDateOnlyParts(null), null);
         assert.equal(extractDateOnlyParts(new Date(Number.NaN)), null);
     });
 
     it("extracts UTC instants correctly for both TimeZoneIndependent (Behavior=3) and UserLocal (Behavior=1)", () => {
-        // Dataverse UCI renders TimeZoneIndependent UTC 2026-11-24 14:15:11 as local wall clock 2026-11-24 14:15:11
         const tziDate = new Date(2026, 10, 24, 14, 15, 11, 0);
         const extractedTzi = extractLastProgressUtc(tziDate, DATETIME_BEHAVIOR_TIMEZONE_INDEPENDENT);
         assert.equal(extractedTzi?.toISOString(), "2026-11-24T14:15:11.000Z");
@@ -248,5 +252,133 @@ describe("PCF01 DealHealthPanel — BR30 deterministic risk engine", () => {
         assert.equal(extractedUserLocal?.toISOString(), "2026-11-24T14:15:11.000Z");
 
         assert.equal(extractLastProgressUtc(null), null);
+    });
+});
+
+describe("PCF01 DealHealthPanel — UTC timer lifecycle & cleanup (§8.5)", () => {
+    function createFakeScheduler(initialIso: string) {
+        let currentNow = new Date(initialIso);
+        let nextHandleId = 1;
+        let activeHandler: (() => void) | null = null;
+        let activeHandleId: number | null = null;
+        let createdCount = 0;
+        let clearedCount = 0;
+        let lastIntervalMs = 0;
+
+        const scheduler: TimerScheduler = {
+            setInterval: (handler, intervalMs) => {
+                createdCount += 1;
+                lastIntervalMs = intervalMs;
+                activeHandler = handler;
+                activeHandleId = nextHandleId++;
+                return activeHandleId;
+            },
+            clearInterval: (handle) => {
+                if (handle === activeHandleId) {
+                    clearedCount += 1;
+                    activeHandler = null;
+                    activeHandleId = null;
+                }
+            },
+            now: () => new Date(currentNow.getTime()),
+        };
+
+        return {
+            scheduler,
+            advanceTo: (iso: string) => {
+                currentNow = new Date(iso);
+            },
+            fireTick: () => {
+                if (activeHandler) {
+                    activeHandler();
+                }
+            },
+            stats: () => ({
+                createdCount,
+                clearedCount,
+                lastIntervalMs,
+                hasActiveTimer: activeHandler !== null,
+            }),
+        };
+    }
+
+    it("rejects refresh intervals faster than once per minute (< 60,000 ms)", () => {
+        assert.equal(UTC_REFRESH_INTERVAL_MS, 60_000);
+        assert.throws(() => new UtcClockController(10_000), /cannot be faster than once per minute/);
+    });
+
+    it("starts a single 60s timer on subscribe, delivers UTC ticks, and stops when all listeners unsubscribe", () => {
+        const fake = createFakeScheduler("2026-11-29T12:00:00.000Z");
+        const controller = new UtcClockController(UTC_REFRESH_INTERVAL_MS, fake.scheduler);
+
+        const received: string[] = [];
+        const unsub1 = controller.subscribe((d) => received.push(`L1:${d.toISOString()}`));
+        const unsub2 = controller.subscribe((d) => received.push(`L2:${d.toISOString()}`));
+
+        assert.equal(controller.isTimerRunning(), true);
+        assert.equal(fake.stats().createdCount, 1);
+        assert.equal(fake.stats().lastIntervalMs, 60_000);
+
+        fake.advanceTo("2026-11-29T12:01:00.000Z");
+        fake.fireTick();
+        assert.deepEqual(received, [
+            "L1:2026-11-29T12:01:00.000Z",
+            "L2:2026-11-29T12:01:00.000Z",
+        ]);
+
+        unsub1();
+        assert.equal(controller.isTimerRunning(), true);
+        unsub2();
+        assert.equal(controller.isTimerRunning(), false);
+        assert.equal(fake.stats().clearedCount, 1);
+    });
+
+    it("releases active timer immediately on dispose() (PCF destroy) and ignores post-dispose subscriptions", () => {
+        const fake = createFakeScheduler("2026-11-29T23:59:30.000Z");
+        const controller = new UtcClockController(UTC_REFRESH_INTERVAL_MS, fake.scheduler);
+
+        let ticks = 0;
+        controller.subscribe(() => {
+            ticks += 1;
+        });
+
+        assert.equal(controller.isTimerRunning(), true);
+        controller.dispose();
+
+        assert.equal(controller.isDisposed(), true);
+        assert.equal(controller.isTimerRunning(), false);
+        assert.equal(fake.stats().clearedCount, 1);
+        assert.equal(fake.stats().hasActiveTimer, false);
+
+        // Late subscribe after destroy must never restart a timer
+        controller.subscribe(() => {
+            ticks += 1;
+        });
+        assert.equal(controller.isTimerRunning(), false);
+        assert.equal(fake.stats().createdCount, 1);
+        assert.equal(ticks, 0);
+    });
+
+    it("crosses UTC midnight cleanly on a 60s tick to flip Expected Close Date from Healthy to At Risk", () => {
+        const fake = createFakeScheduler("2026-11-29T23:59:30.000Z");
+        const controller = new UtcClockController(UTC_REFRESH_INTERVAL_MS, fake.scheduler);
+        const input = makeHealthyInput({
+            expectedCloseDate: { year: 2026, month: 11, day: 29 },
+        });
+
+        const beforeMidnight = evaluateDealHealth(input, controller.getCurrentUtcNow());
+        assert.equal(beforeMidnight.status, "Healthy");
+
+        let afterMidnightStatus = "";
+        controller.subscribe((tickNow) => {
+            afterMidnightStatus = evaluateDealHealth(input, tickNow).status;
+        });
+
+        fake.advanceTo("2026-11-30T00:00:30.000Z");
+        fake.fireTick();
+        assert.equal(afterMidnightStatus, "At Risk");
+
+        controller.dispose();
+        assert.equal(controller.isTimerRunning(), false);
     });
 });
