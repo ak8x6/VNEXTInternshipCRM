@@ -366,7 +366,7 @@ flowchart TD
 | **`Add Line` / `Remove Line`** | `vn_opportunityline` | Opens `vn_dlg_line.html` (native `+ New`/`Edit`/`Delete` hidden); commit button disabled awaiting `EXT12` | **M3** |
 | **`Submit Approval` / `Cancel Approval`** | `vn_opportunity` | Opens `vn_dlg_approval.html`; commit button disabled awaiting `EXT13 (vn_ManageDealApproval)` + `WF04` | **M5** |
 
-**M2 Safe Seed Boundary Confirmation (`§8.2`):** Verified **`vn_opportunity = 0`**, **`vn_opportunityline = 0`**, and **`vn_approvalrequest = 0`** (documented in [DATA_INVENTORY.md](DATA_INVENTORY.md#L135-L146)); opportunities are created solely via `EXT10` once M3 is active.
+**M2 Safe Seed Boundary Confirmation (`§8.2`):** At M2 completion, verified **`vn_opportunity = 0`**, **`vn_opportunityline = 0`**, and **`vn_approvalrequest = 0`**; opportunities were subsequently created solely via `EXT10` in M3 (see live totals in [DATA_INVENTORY.md](DATA_INVENTORY.md)).
 
 ---
 

@@ -3,7 +3,7 @@
 **Solution Name:** `VNEXTInternshipCRM`  
 **Publisher:** `VNEXT Internship` (`VNEXTInternship`) | **Prefix:** `vn`  
 **Milestone:** `M3 — C# Transactional CRM & Server-Side Engineering (W5–W6)`  
-**Target Git Tag:** `m3-transactional-crm`  
+**Git Tag:** `m3-transactional-crm`  
 **Status:** **Completed & Verified**
 
 ---

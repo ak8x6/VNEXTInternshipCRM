@@ -295,7 +295,7 @@ Live inspection of `EntityDefinitions` and `RegardingObjectId` / `PartyList` met
 ### 7.1 Seeded Synthetic Records (`@example.com`, Safe Seed Boundary Respected)
 
 > [!NOTE]
-> For the complete, live inventory of all records currently in Dataverse (including all 7 leads, 4 contacts, 3 accounts, 3 products, activities, and test personas), see the dedicated master inventory in [DATA_INVENTORY.md](DATA_INVENTORY.md).
+> For the complete, live inventory of all records currently in Dataverse (Accounts, Contacts, Products, Leads, Opportunities, Lines, BPFs, Activities, and test personas), see the dedicated master inventory in [DATA_INVENTORY.md](DATA_INVENTORY.md).
 
 | Table | Record GUID | Primary Name / Identifier | Key Seeded Values |
 | :--- | :--- | :--- | :--- |
