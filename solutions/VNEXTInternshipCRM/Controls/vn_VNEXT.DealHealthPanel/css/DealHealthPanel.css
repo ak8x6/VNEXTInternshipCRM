@@ -1,0 +1,259 @@
+/* PCF01 DealHealthPanel — Scoped, responsive, WCAG AA+ styles (zero CDN dependencies) */
+
+.vn-dhp-card {
+    width: 100%;
+    box-sizing: border-box;
+    background-color: #ffffff;
+    border: 1px solid #d1d1d1;
+    border-left-width: 4px;
+    border-radius: 6px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    row-gap: 12px;
+    color: #242424;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
+    line-height: 1.45;
+    text-align: left;
+    opacity: 1;
+}
+
+.vn-dhp-card--healthy {
+    border-left-color: #107c10;
+}
+
+.vn-dhp-card--at-risk {
+    border-left-color: #a4262c;
+}
+
+.vn-dhp-card--closed {
+    border-left-color: #5c5c5c;
+}
+
+.vn-dhp-card--unavailable {
+    border-left-color: #8a4b08;
+}
+
+.vn-dhp-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 12px;
+    row-gap: 8px;
+}
+
+.vn-dhp-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 6px;
+}
+
+.vn-dhp-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 22px;
+    color: #242424;
+}
+
+.vn-dhp-readonly-tag {
+    font-size: 11px;
+    font-weight: 600;
+    color: #525252;
+    background-color: #f3f2f1;
+    border: 1px solid #d9d9d9;
+    border-radius: 4px;
+    padding: 1px 6px;
+}
+
+.vn-dhp-status-badge {
+    display: inline-flex;
+    align-items: center;
+    column-gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    border-radius: 999px;
+    padding: 4px 10px;
+    border: 1px solid transparent;
+    letter-spacing: 0.02em;
+}
+
+.vn-dhp-status-badge--healthy {
+    background-color: #eff8ef;
+    color: #0b5a0b;
+    border-color: #9fd89f;
+}
+
+.vn-dhp-status-badge--at-risk {
+    background-color: #fdf3f4;
+    color: #8f1d22;
+    border-color: #f1aeb5;
+}
+
+.vn-dhp-status-badge--closed {
+    background-color: #f3f2f1;
+    color: #323130;
+    border-color: #c8c6c4;
+}
+
+.vn-dhp-status-badge--unavailable {
+    background-color: #fff8e6;
+    color: #7a4100;
+    border-color: #e6c373;
+}
+
+.vn-dhp-summary {
+    margin: 0;
+    font-size: 13px;
+    line-height: 19px;
+    color: #424242;
+}
+
+.vn-dhp-callout {
+    border-radius: 4px;
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 18px;
+}
+
+.vn-dhp-callout--unavailable {
+    background-color: #fff8e6;
+    border: 1px solid #e6c373;
+    color: #5c3000;
+}
+
+.vn-dhp-callout--risk {
+    background-color: #fdf3f4;
+    border: 1px solid #f1aeb5;
+    color: #5f1316;
+}
+
+.vn-dhp-callout-heading {
+    margin: 0 0 6px 0;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 17px;
+}
+
+.vn-dhp-reason-list {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    row-gap: 6px;
+}
+
+.vn-dhp-reason-item {
+    font-size: 12px;
+    line-height: 18px;
+}
+
+.vn-dhp-reason-title {
+    font-weight: 600;
+}
+
+.vn-dhp-facts-grid {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    column-gap: 12px;
+    row-gap: 10px;
+    background-color: #fafafa;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    padding: 10px 12px;
+}
+
+.vn-dhp-fact-item {
+    display: flex;
+    flex-direction: column;
+    row-gap: 2px;
+    min-width: 0;
+}
+
+.vn-dhp-fact-item--wide {
+    grid-column: 1 / -1;
+}
+
+.vn-dhp-fact-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #616161;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.vn-dhp-fact-value {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 400;
+    color: #242424;
+    overflow-wrap: anywhere;
+}
+
+.vn-dhp-fact-value--flagged {
+    color: #8f1d22;
+    font-weight: 600;
+}
+
+.vn-dhp-fact-value--missing {
+    color: #7a4100;
+    font-weight: 600;
+}
+
+.vn-dhp-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 12px;
+    row-gap: 6px;
+    padding-top: 8px;
+    border-top: 1px solid #e0e0e0;
+    font-size: 11px;
+    color: #616161;
+}
+
+.vn-dhp-rules-btn {
+    appearance: none;
+    background-color: #ffffff;
+    color: #0f6cbd;
+    border: 1px solid #c7c7c7;
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.vn-dhp-rules-btn:hover {
+    background-color: #f3f2f1;
+}
+
+.vn-dhp-rules-btn:focus-visible {
+    outline: 2px solid #0f6cbd;
+    outline-offset: 2px;
+}
+
+.vn-dhp-rules-panel {
+    background-color: #fafafa;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 18px;
+    color: #424242;
+}
+
+.vn-dhp-rules-list {
+    margin: 6px 0 0 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    row-gap: 4px;
+}

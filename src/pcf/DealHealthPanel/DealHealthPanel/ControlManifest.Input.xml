@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <manifest>
-  <control namespace="VNEXT" constructor="DealHealthPanel" version="1.0.0" display-name-key="DealHealthPanel_Display_Key" description-key="DealHealthPanel_Desc_Key" control-type="virtual">
+  <control namespace="VNEXT" constructor="DealHealthPanel" version="1.0.1" display-name-key="DealHealthPanel_Display_Key" description-key="DealHealthPanel_Desc_Key" control-type="virtual">
     <external-service-usage enabled="false" />
     <property name="lastProgressOn" display-name-key="LastProgressOn_Display_Key" description-key="LastProgressOn_Desc_Key" of-type="DateAndTime.DateAndTime" usage="bound" required="true" />
     <property name="expectedCloseDate" display-name-key="ExpectedCloseDate_Display_Key" description-key="ExpectedCloseDate_Desc_Key" of-type="DateAndTime.DateOnly" usage="bound" required="false" />
@@ -10,8 +10,8 @@
     <property name="nextStep" display-name-key="NextStep_Display_Key" description-key="NextStep_Desc_Key" of-type="SingleLine.Text" usage="bound" required="false" />
     <resources>
       <code path="index.ts" order="1" />
+      <css path="css/DealHealthPanel.css" order="1" />
       <platform-library name="React" version="16.14.0" />
-      <platform-library name="Fluent" version="9.68.0" />
       <resx path="strings/DealHealthPanel.1033.resx" version="1.0.0" />
     </resources>
   </control>

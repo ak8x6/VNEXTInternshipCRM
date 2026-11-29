@@ -1,8 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
-    DATETIME_BEHAVIOR_TIMEZONE_INDEPENDENT,
-    DATETIME_BEHAVIOR_USER_LOCAL,
     OPPORTUNITY_STATE_ACTIVE,
     OPPORTUNITY_STATE_INACTIVE,
     STALE_DAYS_THRESHOLD,
@@ -235,21 +233,29 @@ describe("PCF01 DealHealthPanel — BR30 deterministic risk engine", () => {
         );
     });
 
-    it("extracts DateOnly parts from UCI local-midnight Dates without timezone-shift regression", () => {
+    it("extracts DateOnly parts from both UCI UTC-midnight ISO Dates and local-midnight Dates without timezone shift", () => {
+        const utcMidnight = new Date("2026-12-24T00:00:00.000Z");
+        assert.deepEqual(extractDateOnlyParts(utcMidnight), { year: 2026, month: 12, day: 24 });
+
         const localMidnight = new Date(2026, 10, 29, 0, 0, 0);
         assert.deepEqual(extractDateOnlyParts(localMidnight), { year: 2026, month: 11, day: 29 });
+
         assert.equal(extractDateOnlyParts(null), null);
         assert.equal(extractDateOnlyParts(new Date(Number.NaN)), null);
     });
 
-    it("extracts UTC instants correctly for both TimeZoneIndependent (Behavior=3) and UserLocal (Behavior=1)", () => {
-        const tziDate = new Date(2026, 10, 24, 14, 15, 11, 0);
-        const extractedTzi = extractLastProgressUtc(tziDate, DATETIME_BEHAVIOR_TIMEZONE_INDEPENDENT);
-        assert.equal(extractedTzi?.toISOString(), "2026-11-24T14:15:11.000Z");
+    it("preserves exact Dataverse UTC instant for vn_lastprogresson without adding local browser timezone offset", () => {
+        // Live UCI delivers stored TimeZoneIndependent 2026-11-24T13:58:23Z with UTC epoch 13:58:23Z
+        const uciRaw = new Date("2026-11-24T13:58:23.000Z");
+        const extracted = extractLastProgressUtc(uciRaw);
+        assert.equal(extracted?.toISOString(), "2026-11-24T13:58:23.000Z");
 
-        const userLocalDate = new Date("2026-11-24T14:15:11.000Z");
-        const extractedUserLocal = extractLastProgressUtc(userLocalDate, DATETIME_BEHAVIOR_USER_LOCAL);
-        assert.equal(extractedUserLocal?.toISOString(), "2026-11-24T14:15:11.000Z");
+        const evalResult = evaluateDealHealth(
+            makeHealthyInput({ lastProgressOnUtc: extracted }),
+            new Date("2026-11-29T15:27:00.000Z")
+        );
+        assert.equal(evalResult.sourceFacts.lastProgressOnUtc, "2026-11-24 13:58 UTC");
+        assert.equal(evalResult.sourceFacts.daysSinceLastProgress, 5);
 
         assert.equal(extractLastProgressUtc(null), null);
     });

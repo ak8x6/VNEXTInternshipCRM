@@ -106,6 +106,7 @@
       <RootComponent type="61" schemaName="vn_dlg_qualify.html" behavior="0" />
       <RootComponent type="61" schemaName="vn_dlg_transition.html" behavior="0" />
       <RootComponent type="62" schemaName="vn_VNEXTSalesCRMSiteMap" behavior="0" />
+      <RootComponent type="66" schemaName="vn_VNEXT.DealHealthPanel" behavior="0" />
       <RootComponent type="80" schemaName="vn_VNEXTSalesCRM" behavior="0" />
       <RootComponent type="91" id="{850f5f8e-44e7-f111-84ea-002248db522e}" schemaName="VNEXT.CRM.Plugins, Version=1.0.0.0, Culture=neutral, PublicKeyToken=d0a6c558d4ce78b7" behavior="0" />
       <RootComponent type="92" id="{010d44f7-46e7-f111-84ea-002248db522e}" behavior="0" />

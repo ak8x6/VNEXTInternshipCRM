@@ -11,6 +11,7 @@
     <Name>DealHealthPanel</Name>
     <ProjectGuid>e1d6c3ed-feda-4b7b-8f42-49294f6fca2d</ProjectGuid>
     <OutputPath>$(MSBuildThisFileDirectory)out\controls</OutputPath>
+    <PcfBuildMode>production</PcfBuildMode>
   </PropertyGroup>
 
   <PropertyGroup>

@@ -2,16 +2,11 @@ import { IInputs, IOutputs } from "./generated/ManifestTypes";
 import * as React from "react";
 import { DealHealthView } from "./components/DealHealthView";
 import {
-    DATETIME_BEHAVIOR_TIMEZONE_INDEPENDENT,
     DealHealthInput,
     extractDateOnlyParts,
     extractLastProgressUtc,
 } from "./logic/dealHealth";
 import { UTC_REFRESH_INTERVAL_MS, UtcClockController } from "./logic/utcClockController";
-
-interface DateMetadataWithBehavior {
-    readonly Behavior?: number;
-}
 
 let instanceCounter = 0;
 
@@ -19,15 +14,8 @@ let instanceCounter = 0;
  * Extracts the six exact PCF01 manifest inputs (§8.5) into pure BR30 evaluation inputs.
  */
 function buildDealHealthInput(context: ComponentFramework.Context<IInputs>): DealHealthInput {
-    const lastProgressMeta = context.parameters.lastProgressOn
-        .attributes as unknown as DateMetadataWithBehavior | undefined;
-    const lastProgressBehavior = lastProgressMeta?.Behavior ?? DATETIME_BEHAVIOR_TIMEZONE_INDEPENDENT;
-
     return {
-        lastProgressOnUtc: extractLastProgressUtc(
-            context.parameters.lastProgressOn.raw,
-            lastProgressBehavior
-        ),
+        lastProgressOnUtc: extractLastProgressUtc(context.parameters.lastProgressOn.raw),
         expectedCloseDate: extractDateOnlyParts(context.parameters.expectedCloseDate.raw),
         nextFollowupDate: extractDateOnlyParts(context.parameters.nextFollowupDate.raw),
         stage: context.parameters.stage.raw ?? null,

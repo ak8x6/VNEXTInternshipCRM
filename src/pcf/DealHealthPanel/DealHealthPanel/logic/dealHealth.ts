@@ -128,47 +128,60 @@ export function diffCalendarDays(a: UtcDateParts, b: UtcDateParts): number {
 
 /**
  * Extracts pure DateOnly calendar parts from a PCF Date parameter (`raw`).
- * In Dataverse Unified Interface, DateOnly columns are delivered as local-midnight JS Dates,
- * so reading local year/month/day preserves the exact Dataverse calendar date without UTC-offset shift.
+ * Handles both UTC-midnight ISO Dates delivered by Dataverse UCI (e.g., "2026-12-24T00:00:00.000Z")
+ * and local-midnight Dates created by local harnesses, avoiding timezone shift across UTC-12..UTC+14.
  */
 export function extractDateOnlyParts(raw: Date | null | undefined): UtcDateParts | null {
     if (!raw || !(raw instanceof Date) || Number.isNaN(raw.getTime())) {
         return null;
     }
+
+    const isUtcMidnight =
+        raw.getUTCHours() === 0 &&
+        raw.getUTCMinutes() === 0 &&
+        raw.getUTCSeconds() === 0 &&
+        raw.getUTCMilliseconds() === 0;
+
+    if (isUtcMidnight) {
+        return {
+            year: raw.getUTCFullYear(),
+            month: raw.getUTCMonth() + 1,
+            day: raw.getUTCDate(),
+        };
+    }
+
+    const isLocalMidnight =
+        raw.getHours() === 0 &&
+        raw.getMinutes() === 0 &&
+        raw.getSeconds() === 0 &&
+        raw.getMilliseconds() === 0;
+
+    if (isLocalMidnight) {
+        return {
+            year: raw.getFullYear(),
+            month: raw.getMonth() + 1,
+            day: raw.getDate(),
+        };
+    }
+
     return {
-        year: raw.getFullYear(),
-        month: raw.getMonth() + 1,
-        day: raw.getDate(),
+        year: raw.getUTCFullYear(),
+        month: raw.getUTCMonth() + 1,
+        day: raw.getUTCDate(),
     };
 }
 
 /**
  * Extracts the true UTC instant from a PCF DateAndTime parameter (`raw`).
- * `vn_lastprogresson` is configured as TimeZoneIndependent (Behavior = 3), storing pure UTC clock values.
- * Dataverse UCI constructs TimeZoneIndependent Dates using local clock components matching the stored UTC value,
- * whereas UserLocal (Behavior = 1) already holds the UTC epoch directly.
+ * Live UCI verification confirms Dataverse delivers `vn_lastprogresson` (TimeZoneIndependent UTC)
+ * as a JS Date whose UTC epoch already equals the stored UTC timestamp (e.g., 2026-11-24T13:58:23.000Z).
+ * Reading `raw.getTime()` directly preserves exact UTC with zero local-timezone offset shift.
  */
-export function extractLastProgressUtc(
-    raw: Date | null | undefined,
-    behavior?: number | null
-): Date | null {
+export function extractLastProgressUtc(raw: Date | null | undefined): Date | null {
     if (!raw || !(raw instanceof Date) || Number.isNaN(raw.getTime())) {
         return null;
     }
-    if (behavior === DATETIME_BEHAVIOR_USER_LOCAL) {
-        return new Date(raw.getTime());
-    }
-    return new Date(
-        Date.UTC(
-            raw.getFullYear(),
-            raw.getMonth(),
-            raw.getDate(),
-            raw.getHours(),
-            raw.getMinutes(),
-            raw.getSeconds(),
-            raw.getMilliseconds()
-        )
-    );
+    return new Date(raw.getTime());
 }
 
 function pluralizeDays(days: number): string {

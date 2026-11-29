@@ -1,13 +1,5 @@
 import * as React from "react";
 import {
-    FluentProvider,
-    makeStyles,
-    mergeClasses,
-    shorthands,
-    tokens,
-    webLightTheme,
-} from "@fluentui/react-components";
-import {
     DealHealthEvaluation,
     DealHealthInput,
     DealHealthStatus,
@@ -22,250 +14,6 @@ export interface DealHealthViewProps {
     readonly clockController: UtcClockController;
     readonly instanceId: string;
 }
-
-const useStyles = makeStyles({
-    provider: {
-        backgroundColor: "transparent",
-        width: "100%",
-    },
-    card: {
-        width: "100%",
-        boxSizing: "border-box",
-        backgroundColor: tokens.colorNeutralBackground1,
-        ...shorthands.border("1px", "solid", tokens.colorNeutralStroke1),
-        ...shorthands.borderRadius(tokens.borderRadiusMedium),
-        ...shorthands.padding("14px", "16px"),
-        display: "flex",
-        flexDirection: "column",
-        rowGap: "12px",
-        color: tokens.colorNeutralForeground1,
-        fontFamily: tokens.fontFamilyBase,
-    },
-    cardHealthy: {
-        borderLeftWidth: "4px",
-        borderLeftStyle: "solid",
-        borderLeftColor: "#107c10",
-    },
-    cardAtRisk: {
-        borderLeftWidth: "4px",
-        borderLeftStyle: "solid",
-        borderLeftColor: "#a4262c",
-    },
-    cardClosed: {
-        borderLeftWidth: "4px",
-        borderLeftStyle: "solid",
-        borderLeftColor: "#5c5c5c",
-    },
-    cardUnavailable: {
-        borderLeftWidth: "4px",
-        borderLeftStyle: "solid",
-        borderLeftColor: "#8a4b08",
-    },
-    header: {
-        display: "flex",
-        flexWrap: "wrap",
-        alignItems: "center",
-        justifyContent: "space-between",
-        columnGap: "12px",
-        rowGap: "8px",
-    },
-    titleGroup: {
-        display: "flex",
-        flexWrap: "wrap",
-        alignItems: "center",
-        columnGap: "8px",
-        rowGap: "6px",
-    },
-    title: {
-        marginTop: "0",
-        marginBottom: "0",
-        fontSize: tokens.fontSizeBase400,
-        fontWeight: tokens.fontWeightSemibold,
-        lineHeight: tokens.lineHeightBase400,
-        color: tokens.colorNeutralForeground1,
-    },
-    readOnlyTag: {
-        fontSize: tokens.fontSizeBase100,
-        fontWeight: tokens.fontWeightMedium,
-        color: tokens.colorNeutralForeground3,
-        backgroundColor: tokens.colorNeutralBackground3,
-        ...shorthands.border("1px", "solid", tokens.colorNeutralStroke2),
-        ...shorthands.borderRadius(tokens.borderRadiusSmall),
-        ...shorthands.padding("1px", "6px"),
-    },
-    statusBadge: {
-        display: "inline-flex",
-        alignItems: "center",
-        columnGap: "6px",
-        fontSize: tokens.fontSizeBase200,
-        fontWeight: tokens.fontWeightSemibold,
-        lineHeight: tokens.lineHeightBase200,
-        ...shorthands.borderRadius(tokens.borderRadiusCircular),
-        ...shorthands.padding("4px", "10px"),
-        ...shorthands.border("1px", "solid", "transparent"),
-        letterSpacing: "0.02em",
-    },
-    badgeHealthy: {
-        backgroundColor: "#eff8ef",
-        color: "#0b5a0b",
-        ...shorthands.borderColor("#9fd89f"),
-    },
-    badgeAtRisk: {
-        backgroundColor: "#fdf3f4",
-        color: "#8f1d22",
-        ...shorthands.borderColor("#f1aeb5"),
-    },
-    badgeClosed: {
-        backgroundColor: "#f3f2f1",
-        color: "#323130",
-        ...shorthands.borderColor("#c8c6c4"),
-    },
-    badgeUnavailable: {
-        backgroundColor: "#fff8e6",
-        color: "#7a4100",
-        ...shorthands.borderColor("#e6c373"),
-    },
-    summaryText: {
-        marginTop: "0",
-        marginBottom: "0",
-        fontSize: tokens.fontSizeBase300,
-        lineHeight: tokens.lineHeightBase300,
-        color: tokens.colorNeutralForeground2,
-    },
-    calloutUnavailable: {
-        backgroundColor: "#fff8e6",
-        ...shorthands.border("1px", "solid", "#e6c373"),
-        ...shorthands.borderRadius(tokens.borderRadiusSmall),
-        ...shorthands.padding("10px", "12px"),
-        color: "#5c3000",
-        fontSize: tokens.fontSizeBase200,
-        lineHeight: tokens.lineHeightBase200,
-    },
-    calloutRisk: {
-        backgroundColor: "#fdf3f4",
-        ...shorthands.border("1px", "solid", "#f1aeb5"),
-        ...shorthands.borderRadius(tokens.borderRadiusSmall),
-        ...shorthands.padding("10px", "12px"),
-        color: "#5f1316",
-    },
-    calloutHeading: {
-        marginTop: "0",
-        marginBottom: "6px",
-        fontSize: tokens.fontSizeBase200,
-        fontWeight: tokens.fontWeightSemibold,
-        lineHeight: tokens.lineHeightBase200,
-    },
-    reasonList: {
-        marginTop: "0",
-        marginBottom: "0",
-        paddingLeft: "18px",
-        display: "flex",
-        flexDirection: "column",
-        rowGap: "6px",
-    },
-    reasonItem: {
-        fontSize: tokens.fontSizeBase200,
-        lineHeight: tokens.lineHeightBase200,
-    },
-    reasonTitle: {
-        fontWeight: tokens.fontWeightSemibold,
-    },
-    factsGrid: {
-        marginTop: "0",
-        marginBottom: "0",
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(165px, 1fr))",
-        columnGap: "12px",
-        rowGap: "10px",
-        backgroundColor: tokens.colorNeutralBackground2,
-        ...shorthands.border("1px", "solid", tokens.colorNeutralStroke2),
-        ...shorthands.borderRadius(tokens.borderRadiusSmall),
-        ...shorthands.padding("10px", "12px"),
-    },
-    factItem: {
-        display: "flex",
-        flexDirection: "column",
-        rowGap: "2px",
-        minWidth: "0",
-    },
-    factItemWide: {
-        gridColumn: "1 / -1",
-    },
-    factLabel: {
-        fontSize: tokens.fontSizeBase100,
-        fontWeight: tokens.fontWeightSemibold,
-        color: tokens.colorNeutralForeground3,
-        textTransform: "uppercase",
-        letterSpacing: "0.03em",
-    },
-    factValue: {
-        marginLeft: "0",
-        fontSize: tokens.fontSizeBase200,
-        fontWeight: tokens.fontWeightRegular,
-        color: tokens.colorNeutralForeground1,
-        overflowWrap: "anywhere",
-    },
-    factValueFlagged: {
-        color: "#8f1d22",
-        fontWeight: tokens.fontWeightSemibold,
-    },
-    factValueMissing: {
-        color: "#7a4100",
-        fontWeight: tokens.fontWeightSemibold,
-    },
-    footer: {
-        display: "flex",
-        flexWrap: "wrap",
-        alignItems: "center",
-        justifyContent: "space-between",
-        columnGap: "12px",
-        rowGap: "6px",
-        paddingTop: "8px",
-        borderTopWidth: "1px",
-        borderTopStyle: "solid",
-        borderTopColor: tokens.colorNeutralStroke2,
-        fontSize: tokens.fontSizeBase100,
-        color: tokens.colorNeutralForeground3,
-    },
-    rulesButton: {
-        appearance: "none",
-        backgroundColor: tokens.colorNeutralBackground1,
-        color: tokens.colorBrandForeground1,
-        ...shorthands.border("1px", "solid", tokens.colorNeutralStroke1),
-        ...shorthands.borderRadius(tokens.borderRadiusSmall),
-        ...shorthands.padding("3px", "8px"),
-        fontSize: tokens.fontSizeBase100,
-        fontWeight: tokens.fontWeightSemibold,
-        fontFamily: tokens.fontFamilyBase,
-        cursor: "pointer",
-        ":hover": {
-            backgroundColor: tokens.colorNeutralBackground1Hover,
-        },
-        ":focus-visible": {
-            outlineStyle: "solid",
-            outlineWidth: "2px",
-            outlineColor: "#0f6cbd",
-            outlineOffset: "2px",
-        },
-    },
-    rulesPanel: {
-        backgroundColor: tokens.colorNeutralBackground2,
-        ...shorthands.border("1px", "solid", tokens.colorNeutralStroke2),
-        ...shorthands.borderRadius(tokens.borderRadiusSmall),
-        ...shorthands.padding("10px", "12px"),
-        fontSize: tokens.fontSizeBase200,
-        lineHeight: tokens.lineHeightBase200,
-        color: tokens.colorNeutralForeground2,
-    },
-    rulesList: {
-        marginTop: "6px",
-        marginBottom: "0",
-        paddingLeft: "18px",
-        display: "flex",
-        flexDirection: "column",
-        rowGap: "4px",
-    },
-});
 
 function StatusIcon({ status }: { readonly status: DealHealthStatus }): React.ReactElement {
     const commonProps: React.SVGProps<SVGSVGElement> = {
@@ -359,12 +107,28 @@ function formatAgeSuffix(days: number | null): string {
     return days === 1 ? " (1 day ago)" : ` (${days} days ago)`;
 }
 
+function getToneSuffix(status: DealHealthStatus): string {
+    switch (status) {
+        case "Healthy":
+            return "healthy";
+        case "At Risk":
+            return "at-risk";
+        case "Closed":
+            return "closed";
+        case "Data unavailable":
+            return "unavailable";
+    }
+}
+
+function joinClasses(...classes: (string | false | undefined)[]): string {
+    return classes.filter(Boolean).join(" ");
+}
+
 export const DealHealthView: React.FC<DealHealthViewProps> = ({
     input,
     clockController,
     instanceId,
 }) => {
-    const styles = useStyles();
     const [utcNow, setUtcNow] = React.useState<Date>(() => clockController.getCurrentUtcNow());
     const [showRules, setShowRules] = React.useState<boolean>(false);
 
@@ -394,24 +158,7 @@ export const DealHealthView: React.FC<DealHealthViewProps> = ({
     }, [clockController]);
 
     const evaluation: DealHealthEvaluation = evaluateDealHealth(input, utcNow);
-
-    const cardToneClass =
-        evaluation.status === "Healthy"
-            ? styles.cardHealthy
-            : evaluation.status === "At Risk"
-                ? styles.cardAtRisk
-                : evaluation.status === "Closed"
-                    ? styles.cardClosed
-                    : styles.cardUnavailable;
-
-    const badgeToneClass =
-        evaluation.status === "Healthy"
-            ? styles.badgeHealthy
-            : evaluation.status === "At Risk"
-                ? styles.badgeAtRisk
-                : evaluation.status === "Closed"
-                    ? styles.badgeClosed
-                    : styles.badgeUnavailable;
+    const tone = getToneSuffix(evaluation.status);
 
     const headingId = `${instanceId}-heading`;
     const summaryId = `${instanceId}-summary`;
@@ -424,200 +171,205 @@ export const DealHealthView: React.FC<DealHealthViewProps> = ({
     const isOpen = evaluation.status !== "Closed";
 
     return (
-        <FluentProvider theme={webLightTheme} className={styles.provider}>
-            <section
-                className={mergeClasses(styles.card, cardToneClass)}
-                role="region"
-                aria-labelledby={headingId}
-                aria-describedby={summaryId}
-            >
-                <header className={styles.header}>
-                    <div className={styles.titleGroup}>
-                        <h3 id={headingId} className={styles.title}>
-                            Deal Health
-                        </h3>
-                        <span className={styles.readOnlyTag} aria-label="Read-only indicator">
-                            Read-only · BR30
-                        </span>
-                    </div>
-
-                    <span
-                        className={mergeClasses(styles.statusBadge, badgeToneClass)}
-                        role="status"
-                        aria-live="polite"
-                        aria-label={`Deal health status: ${evaluation.status}`}
-                    >
-                        <StatusIcon status={evaluation.status} />
-                        <span>{evaluation.status}</span>
+        <section
+            className={`vn-dhp-card vn-dhp-card--${tone}`}
+            role="region"
+            aria-labelledby={headingId}
+            aria-describedby={summaryId}
+        >
+            <header className="vn-dhp-header">
+                <div className="vn-dhp-title-group">
+                    <h3 id={headingId} className="vn-dhp-title">
+                        Deal Health
+                    </h3>
+                    <span className="vn-dhp-readonly-tag" aria-label="Read-only indicator">
+                        Read-only · BR30
                     </span>
-                </header>
+                </div>
 
-                <p id={summaryId} className={styles.summaryText} aria-live="polite">
-                    {evaluation.summary}
-                </p>
+                <span
+                    className={`vn-dhp-status-badge vn-dhp-status-badge--${tone}`}
+                    role="status"
+                    aria-live="polite"
+                    aria-label={`Deal health status: ${evaluation.status}`}
+                >
+                    <StatusIcon status={evaluation.status} />
+                    <span>{evaluation.status}</span>
+                </span>
+            </header>
 
-                {evaluation.missingFields.length > 0 && (
-                    <div
-                        className={styles.calloutUnavailable}
-                        role="alert"
-                        aria-label="Missing required deal health data"
-                    >
-                        <p className={styles.calloutHeading}>
-                            Missing required risk inputs (cannot report Healthy):
-                        </p>
-                        <ul className={styles.reasonList}>
-                            {evaluation.missingFields.map((field) => (
-                                <li key={field} className={styles.reasonItem}>
-                                    {field} is not populated.
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                )}
+            <p id={summaryId} className="vn-dhp-summary" aria-live="polite">
+                {evaluation.summary}
+            </p>
 
-                {evaluation.reasons.length > 0 && (
-                    <div
-                        className={styles.calloutRisk}
-                        role="region"
-                        aria-label="Active BR30 risk reasons"
-                    >
-                        <p className={styles.calloutHeading}>
-                            {evaluation.status === "At Risk"
-                                ? `Active Risk Reasons (${evaluation.reasons.length})`
-                                : `Detected Risk Signals on Available Dates (${evaluation.reasons.length})`}
-                        </p>
-                        <ul className={styles.reasonList}>
-                            {evaluation.reasons.map((reason) => (
-                                <li key={reason.code} className={styles.reasonItem}>
-                                    <span className={styles.reasonTitle}>{reason.title}:</span>{" "}
-                                    <span>{reason.detail}</span>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                )}
-
-                <dl className={styles.factsGrid} aria-label="Source Opportunity dates and context">
-                    <div className={styles.factItem}>
-                        <dt className={styles.factLabel}>Expected Close Date</dt>
-                        <dd
-                            className={mergeClasses(
-                                styles.factValue,
-                                expectedCloseFlagged && styles.factValueFlagged,
-                                isOpen && evaluation.sourceFacts.expectedCloseDate === null && styles.factValueMissing
-                            )}
-                        >
-                            {evaluation.sourceFacts.expectedCloseDate
-                                ? `${evaluation.sourceFacts.expectedCloseDate}${expectedCloseFlagged ? " (Overdue)" : ""}`
-                                : "Missing"}
-                        </dd>
-                    </div>
-
-                    <div className={styles.factItem}>
-                        <dt className={styles.factLabel}>Last Progress On (UTC)</dt>
-                        <dd
-                            className={mergeClasses(
-                                styles.factValue,
-                                staleProgressFlagged && styles.factValueFlagged,
-                                isOpen && evaluation.sourceFacts.lastProgressOnUtc === null && styles.factValueMissing
-                            )}
-                        >
-                            {evaluation.sourceFacts.lastProgressOnUtc
-                                ? `${evaluation.sourceFacts.lastProgressOnUtc}${
-                                      isOpen
-                                          ? formatAgeSuffix(evaluation.sourceFacts.daysSinceLastProgress)
-                                          : ""
-                                  }${staleProgressFlagged ? " (Stale)" : ""}`
-                                : "Missing"}
-                        </dd>
-                    </div>
-
-                    <div className={styles.factItem}>
-                        <dt className={styles.factLabel}>Next Follow-up Date</dt>
-                        <dd
-                            className={mergeClasses(
-                                styles.factValue,
-                                followupFlagged && styles.factValueFlagged,
-                                isOpen && evaluation.sourceFacts.nextFollowupDate === null && styles.factValueMissing
-                            )}
-                        >
-                            {evaluation.sourceFacts.nextFollowupDate
-                                ? `${evaluation.sourceFacts.nextFollowupDate}${followupFlagged ? " (Overdue)" : ""}`
-                                : "Missing"}
-                        </dd>
-                    </div>
-
-                    <div className={styles.factItem}>
-                        <dt className={styles.factLabel}>Stage</dt>
-                        <dd className={styles.factValue}>{evaluation.sourceFacts.stageLabel}</dd>
-                    </div>
-
-                    <div className={styles.factItem}>
-                        <dt className={styles.factLabel}>Opportunity State</dt>
-                        <dd
-                            className={mergeClasses(
-                                styles.factValue,
-                                evaluation.sourceFacts.stateLabel === "Unavailable" && styles.factValueMissing
-                            )}
-                        >
-                            {evaluation.sourceFacts.stateLabel}
-                        </dd>
-                    </div>
-
-                    <div className={mergeClasses(styles.factItem, styles.factItemWide)}>
-                        <dt className={styles.factLabel}>Next Step</dt>
-                        <dd className={styles.factValue}>
-                            {evaluation.sourceFacts.nextStep ?? "Not set"}
-                        </dd>
-                    </div>
-                </dl>
-
-                <footer className={styles.footer}>
-                    <span>
-                        Evaluated: {evaluation.evaluatedAtUtc} · UTC Today: {evaluation.utcToday} ·
-                        Refreshes every 60s
-                    </span>
-                    <button
-                        type="button"
-                        className={styles.rulesButton}
-                        aria-expanded={showRules}
-                        aria-controls={rulesPanelId}
-                        onClick={() => setShowRules((prev) => !prev)}
-                    >
-                        {showRules ? "Hide BR30 rules" : "Show BR30 rules"}
-                    </button>
-                </footer>
-
-                {showRules && (
-                    <div
-                        id={rulesPanelId}
-                        className={styles.rulesPanel}
-                        role="region"
-                        aria-label="BR30 deal health evaluation rules"
-                    >
-                        <strong>BR30 Deterministic Risk Criteria (UTC):</strong>
-                        <ul className={styles.rulesList}>
-                            <li>
-                                <strong>Expected Close overdue:</strong> Expected Close Date is
-                                before UTC Today.
+            {evaluation.missingFields.length > 0 && (
+                <div
+                    className="vn-dhp-callout vn-dhp-callout--unavailable"
+                    role="alert"
+                    aria-label="Missing required deal health data"
+                >
+                    <p className="vn-dhp-callout-heading">
+                        Missing required risk inputs (cannot report Healthy):
+                    </p>
+                    <ul className="vn-dhp-reason-list">
+                        {evaluation.missingFields.map((field) => (
+                            <li key={field} className="vn-dhp-reason-item">
+                                {field} is not populated.
                             </li>
-                            <li>
-                                <strong>Stale deal:</strong> Last Progress On is more than{" "}
-                                {STALE_DAYS_THRESHOLD} days before the UTC evaluation instant.
+                        ))}
+                    </ul>
+                </div>
+            )}
+
+            {evaluation.reasons.length > 0 && (
+                <div
+                    className="vn-dhp-callout vn-dhp-callout--risk"
+                    role="region"
+                    aria-label="Active BR30 risk reasons"
+                >
+                    <p className="vn-dhp-callout-heading">
+                        {evaluation.status === "At Risk"
+                            ? `Active Risk Reasons (${evaluation.reasons.length})`
+                            : `Detected Risk Signals on Available Dates (${evaluation.reasons.length})`}
+                    </p>
+                    <ul className="vn-dhp-reason-list">
+                        {evaluation.reasons.map((reason) => (
+                            <li key={reason.code} className="vn-dhp-reason-item">
+                                <span className="vn-dhp-reason-title">{reason.title}:</span>{" "}
+                                <span>{reason.detail}</span>
                             </li>
-                            <li>
-                                <strong>Follow-up overdue:</strong> Next Follow-up Date is before
-                                UTC Today.
-                            </li>
-                            <li>
-                                <strong>Closed / Missing data:</strong> Closed Opportunities carry
-                                no active risk; missing required dates show Data unavailable rather
-                                than Healthy.
-                            </li>
-                        </ul>
-                    </div>
-                )}
-            </section>
-        </FluentProvider>
+                        ))}
+                    </ul>
+                </div>
+            )}
+
+            <dl className="vn-dhp-facts-grid" aria-label="Source Opportunity dates and context">
+                <div className="vn-dhp-fact-item">
+                    <dt className="vn-dhp-fact-label">Expected Close Date</dt>
+                    <dd
+                        className={joinClasses(
+                            "vn-dhp-fact-value",
+                            expectedCloseFlagged && "vn-dhp-fact-value--flagged",
+                            isOpen &&
+                                evaluation.sourceFacts.expectedCloseDate === null &&
+                                "vn-dhp-fact-value--missing"
+                        )}
+                    >
+                        {evaluation.sourceFacts.expectedCloseDate
+                            ? `${evaluation.sourceFacts.expectedCloseDate}${expectedCloseFlagged ? " (Overdue)" : ""}`
+                            : "Missing"}
+                    </dd>
+                </div>
+
+                <div className="vn-dhp-fact-item">
+                    <dt className="vn-dhp-fact-label">Last Progress On (UTC)</dt>
+                    <dd
+                        className={joinClasses(
+                            "vn-dhp-fact-value",
+                            staleProgressFlagged && "vn-dhp-fact-value--flagged",
+                            isOpen &&
+                                evaluation.sourceFacts.lastProgressOnUtc === null &&
+                                "vn-dhp-fact-value--missing"
+                        )}
+                    >
+                        {evaluation.sourceFacts.lastProgressOnUtc
+                            ? `${evaluation.sourceFacts.lastProgressOnUtc}${
+                                  isOpen
+                                      ? formatAgeSuffix(evaluation.sourceFacts.daysSinceLastProgress)
+                                      : ""
+                              }${staleProgressFlagged ? " (Stale)" : ""}`
+                            : "Missing"}
+                    </dd>
+                </div>
+
+                <div className="vn-dhp-fact-item">
+                    <dt className="vn-dhp-fact-label">Next Follow-up Date</dt>
+                    <dd
+                        className={joinClasses(
+                            "vn-dhp-fact-value",
+                            followupFlagged && "vn-dhp-fact-value--flagged",
+                            isOpen &&
+                                evaluation.sourceFacts.nextFollowupDate === null &&
+                                "vn-dhp-fact-value--missing"
+                        )}
+                    >
+                        {evaluation.sourceFacts.nextFollowupDate
+                            ? `${evaluation.sourceFacts.nextFollowupDate}${followupFlagged ? " (Overdue)" : ""}`
+                            : "Missing"}
+                    </dd>
+                </div>
+
+                <div className="vn-dhp-fact-item">
+                    <dt className="vn-dhp-fact-label">Stage</dt>
+                    <dd className="vn-dhp-fact-value">{evaluation.sourceFacts.stageLabel}</dd>
+                </div>
+
+                <div className="vn-dhp-fact-item">
+                    <dt className="vn-dhp-fact-label">Opportunity State</dt>
+                    <dd
+                        className={joinClasses(
+                            "vn-dhp-fact-value",
+                            evaluation.sourceFacts.stateLabel === "Unavailable" &&
+                                "vn-dhp-fact-value--missing"
+                        )}
+                    >
+                        {evaluation.sourceFacts.stateLabel}
+                    </dd>
+                </div>
+
+                <div className="vn-dhp-fact-item vn-dhp-fact-item--wide">
+                    <dt className="vn-dhp-fact-label">Next Step</dt>
+                    <dd className="vn-dhp-fact-value">
+                        {evaluation.sourceFacts.nextStep ?? "Not set"}
+                    </dd>
+                </div>
+            </dl>
+
+            <footer className="vn-dhp-footer">
+                <span>
+                    Evaluated: {evaluation.evaluatedAtUtc} · UTC Today: {evaluation.utcToday} ·
+                    Refreshes every 60s
+                </span>
+                <button
+                    type="button"
+                    className="vn-dhp-rules-btn"
+                    aria-expanded={showRules}
+                    aria-controls={rulesPanelId}
+                    onClick={() => setShowRules((prev) => !prev)}
+                >
+                    {showRules ? "Hide BR30 rules" : "Show BR30 rules"}
+                </button>
+            </footer>
+
+            {showRules && (
+                <div
+                    id={rulesPanelId}
+                    className="vn-dhp-rules-panel"
+                    role="region"
+                    aria-label="BR30 deal health evaluation rules"
+                >
+                    <strong>BR30 Deterministic Risk Criteria (UTC):</strong>
+                    <ul className="vn-dhp-rules-list">
+                        <li>
+                            <strong>Expected Close overdue:</strong> Expected Close Date is before
+                            UTC Today.
+                        </li>
+                        <li>
+                            <strong>Stale deal:</strong> Last Progress On is more than{" "}
+                            {STALE_DAYS_THRESHOLD} days before the UTC evaluation instant.
+                        </li>
+                        <li>
+                            <strong>Follow-up overdue:</strong> Next Follow-up Date is before UTC
+                            Today.
+                        </li>
+                        <li>
+                            <strong>Closed / Missing data:</strong> Closed Opportunities carry no
+                            active risk; missing required dates show Data unavailable rather than
+                            Healthy.
+                        </li>
+                    </ul>
+                </div>
+            )}
+        </section>
     );
 };
