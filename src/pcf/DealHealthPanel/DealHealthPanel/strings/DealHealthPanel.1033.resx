@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="DealHealthPanel_Display_Key" xml:space="preserve">
+    <value>Deal Health Panel (PCF01)</value>
+  </data>
+  <data name="DealHealthPanel_Desc_Key" xml:space="preserve">
+    <value>Read-only BR30 Opportunity health and risk explanation panel bound to Opportunity Summary fields.</value>
+  </data>
+  <data name="LastProgressOn_Display_Key" xml:space="preserve">
+    <value>Last Progress On (UTC)</value>
+  </data>
+  <data name="LastProgressOn_Desc_Key" xml:space="preserve">
+    <value>Bound to vn_lastprogresson (DateAndTime.DateAndTime, UTC).</value>
+  </data>
+  <data name="ExpectedCloseDate_Display_Key" xml:space="preserve">
+    <value>Expected Close Date</value>
+  </data>
+  <data name="ExpectedCloseDate_Desc_Key" xml:space="preserve">
+    <value>Bound to vn_expectedclosedate (DateAndTime.DateOnly).</value>
+  </data>
+  <data name="NextFollowupDate_Display_Key" xml:space="preserve">
+    <value>Next Follow-up Date</value>
+  </data>
+  <data name="NextFollowupDate_Desc_Key" xml:space="preserve">
+    <value>Bound to vn_nextfollowupdate (DateAndTime.DateOnly).</value>
+  </data>
+  <data name="Stage_Display_Key" xml:space="preserve">
+    <value>Stage</value>
+  </data>
+  <data name="Stage_Desc_Key" xml:space="preserve">
+    <value>Bound to vn_stage (OptionSet).</value>
+  </data>
+  <data name="StateCode_Display_Key" xml:space="preserve">
+    <value>Opportunity State</value>
+  </data>
+  <data name="StateCode_Desc_Key" xml:space="preserve">
+    <value>Bound to statecode (OptionSet: 0=Active/Open, 1=Inactive/Closed).</value>
+  </data>
+  <data name="NextStep_Display_Key" xml:space="preserve">
+    <value>Next Step</value>
+  </data>
+  <data name="NextStep_Desc_Key" xml:space="preserve">
+    <value>Bound to vn_nextstep (SingleLine.Text).</value>
+  </data>
+</root>
