@@ -4,6 +4,7 @@ import {
     type VerifiedPrincipal,
 } from "./auth/identityGuard";
 import { TodayScreen } from "./screens/TodayScreen";
+import { QualifyScreen } from "./screens/QualifyScreen";
 import { getUtcTodayYmd } from "./utils/odataUtils";
 
 /**
@@ -182,14 +183,12 @@ export function App() {
                         }}
                     />
                 ) : (
-                    <section className="vn-card" aria-label="Qualify screen">
-                        <h2>Qualify Lead (CA02)</h2>
-                        <p>
-                            Selected Lead: {selectedLeadId ?? "None selected yet"}. Read-only Lead
-                            assessment and generated EXT10 (vn_QualifyLead) bound-action workflow
-                            will be mounted here in M4 Step 6.
-                        </p>
-                    </section>
+                    <QualifyScreen
+                        principal={principal}
+                        selectedLeadId={selectedLeadId}
+                        onSelectLeadId={setSelectedLeadId}
+                        onBackToToday={() => setActiveScreen("today")}
+                    />
                 )}
             </main>
         </div>
