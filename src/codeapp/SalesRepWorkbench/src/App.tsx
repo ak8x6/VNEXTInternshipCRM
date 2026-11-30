@@ -3,6 +3,7 @@ import {
     verifySignedInPrincipal,
     type VerifiedPrincipal,
 } from "./auth/identityGuard";
+import { TodayScreen } from "./screens/TodayScreen";
 import { getUtcTodayYmd } from "./utils/odataUtils";
 
 /**
@@ -173,24 +174,13 @@ export function App() {
 
             <main className="vn-main">
                 {activeScreen === "today" ? (
-                    <section className="vn-card" aria-label="Today screen">
-                        <h2>Today Queue (CA01)</h2>
-                        <p>
-                            Signed-in principal verified via fixed systemuser eq-userid query.
-                            Server-paged Today queues (Leads, Tasks/Phone Calls, At-Risk
-                            Opportunities) will be mounted here in M4 Step 5.
-                        </p>
-                        <button
-                            type="button"
-                            className="vn-btn vn-btn--primary"
-                            onClick={() => {
-                                setSelectedLeadId(null);
-                                setActiveScreen("qualify");
-                            }}
-                        >
-                            Go to Qualify (CA02)
-                        </button>
-                    </section>
+                    <TodayScreen
+                        principal={principal}
+                        onSelectLeadForQualify={(leadId) => {
+                            setSelectedLeadId(leadId);
+                            setActiveScreen("qualify");
+                        }}
+                    />
                 ) : (
                     <section className="vn-card" aria-label="Qualify screen">
                         <h2>Qualify Lead (CA02)</h2>

@@ -12,6 +12,7 @@
   "include": [
     ".power/schemas/appschemas/dataSourcesInfo.ts",
     "src/auth/principalEvaluation.ts",
+    "src/domain/**/*.ts",
     "src/utils/**/*.ts",
     "tests/**/*.ts"
   ]
