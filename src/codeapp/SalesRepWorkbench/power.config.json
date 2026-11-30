@@ -1,0 +1,56 @@
+{
+  "version": "1.0",
+  "appId": null,
+  "appDisplayName": "VNEXT Sales Rep Workbench",
+  "region": "prod",
+  "environmentId": "9ddda948-9ad4-ef8f-8d71-0aad540f7a4f",
+  "description": "Hosted two-screen Sales Rep Workbench (Today & Qualify) for VNEXTInternshipCRM",
+  "buildPath": "./dist",
+  "buildEntryPoint": "index.html",
+  "localAppUrl": "http://localhost:3000",
+  "logoPath": "Default",
+  "connectionReferences": {},
+  "databaseReferences": {
+    "default.cds": {
+      "dataSources": {
+        "users": {
+          "entitySetName": "systemusers",
+          "logicalName": "systemuser"
+        },
+        "leads": {
+          "entitySetName": "vn_leads",
+          "logicalName": "vn_lead"
+        },
+        "opportunities": {
+          "entitySetName": "vn_opportunities",
+          "logicalName": "vn_opportunity"
+        },
+        "accounts": {
+          "entitySetName": "accounts",
+          "logicalName": "account"
+        },
+        "contacts": {
+          "entitySetName": "contacts",
+          "logicalName": "contact"
+        },
+        "activities": {
+          "entitySetName": "activitypointers",
+          "logicalName": "activitypointer"
+        },
+        "tasks": {
+          "entitySetName": "tasks",
+          "logicalName": "task"
+        },
+        "phonecalls": {
+          "entitySetName": "phonecalls",
+          "logicalName": "phonecall"
+        },
+        "model_drivenapps": {
+          "entitySetName": "appmodules",
+          "logicalName": "appmodule"
+        }
+      },
+      "environmentVariableName": ""
+    }
+  }
+}

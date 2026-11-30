@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "outDir": "./out/tests",
+    "rootDir": "."
+  },
+  "include": [
+    ".power/schemas/appschemas/dataSourcesInfo.ts",
+    "src/auth/principalEvaluation.ts",
+    "src/utils/**/*.ts",
+    "tests/**/*.ts"
+  ]
+}

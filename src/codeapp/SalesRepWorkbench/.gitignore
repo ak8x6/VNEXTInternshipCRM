@@ -1,0 +1,6 @@
+# Build and generated runtime artifacts
+node_modules/
+dist/
+out/
+.vite/
+*.local

@@ -1,0 +1,230 @@
+/* VNEXT Sales Rep Workbench (CA01/CA02) — Accessible, responsive, zero-CDN stylesheet */
+
+:root {
+    --vn-bg: #f5f6f8;
+    --vn-surface: #ffffff;
+    --vn-surface-subtle: #fafafa;
+    --vn-border: #d8dce2;
+    --vn-text: #1f2328;
+    --vn-text-muted: #57606a;
+    --vn-brand: #0f6cbd;
+    --vn-brand-hover: #115ea3;
+    --vn-danger-bg: #fdf3f4;
+    --vn-danger-border: #f1aeb5;
+    --vn-danger-text: #8f1d22;
+    --vn-warn-bg: #fff8e6;
+    --vn-warn-border: #e6c373;
+    --vn-warn-text: #7a4100;
+    --vn-ok-bg: #eff8ef;
+    --vn-ok-border: #9fd89f;
+    --vn-ok-text: #0b5a0b;
+    --vn-info-bg: #eff6fc;
+    --vn-info-border: #b4d6fa;
+    --vn-info-text: #004578;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--vn-bg);
+    color: var(--vn-text);
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.vn-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.vn-topbar {
+    background-color: var(--vn-surface);
+    border-bottom: 1px solid var(--vn-border);
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.vn-brand-block {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.vn-app-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--vn-text);
+}
+
+.vn-app-subtitle {
+    margin: 0;
+    font-size: 12px;
+    color: var(--vn-text-muted);
+}
+
+.vn-user-chip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--vn-surface-subtle);
+    border: 1px solid var(--vn-border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+}
+
+.vn-bu-badge {
+    display: inline-block;
+    background-color: var(--vn-info-bg);
+    color: var(--vn-info-text);
+    border: 1px solid var(--vn-info-border);
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.vn-nav {
+    background-color: var(--vn-surface);
+    border-bottom: 1px solid var(--vn-border);
+    padding: 0 20px;
+    display: flex;
+    gap: 4px;
+}
+
+.vn-nav-tab {
+    appearance: none;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 11px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    color: var(--vn-text-muted);
+    cursor: pointer;
+}
+
+.vn-nav-tab:hover {
+    color: var(--vn-text);
+    background-color: var(--vn-surface-subtle);
+}
+
+.vn-nav-tab--active {
+    color: var(--vn-brand);
+    border-bottom-color: var(--vn-brand);
+}
+
+.vn-nav-tab:focus-visible,
+.vn-btn:focus-visible {
+    outline: 2px solid var(--vn-brand);
+    outline-offset: 2px;
+}
+
+.vn-main {
+    flex: 1;
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.vn-card {
+    background-color: var(--vn-surface);
+    border: 1px solid var(--vn-border);
+    border-radius: 8px;
+    padding: 18px 20px;
+}
+
+.vn-state-box {
+    max-width: 640px;
+    margin: 36px auto;
+    background-color: var(--vn-surface);
+    border: 1px solid var(--vn-border);
+    border-left-width: 4px;
+    border-radius: 8px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.vn-state-box--loading {
+    border-left-color: var(--vn-brand);
+}
+
+.vn-state-box--denied {
+    border-left-color: var(--vn-danger-text);
+    background-color: var(--vn-danger-bg);
+    border-color: var(--vn-danger-border);
+    color: var(--vn-danger-text);
+}
+
+.vn-state-box--transient {
+    border-left-color: var(--vn-warn-text);
+    background-color: var(--vn-warn-bg);
+    border-color: var(--vn-warn-border);
+    color: var(--vn-warn-text);
+}
+
+.vn-state-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.vn-state-detail {
+    margin: 0;
+    font-size: 13px;
+}
+
+.vn-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 4px;
+    border: 1px solid var(--vn-border);
+    background-color: var(--vn-surface);
+    color: var(--vn-text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    width: fit-content;
+}
+
+.vn-btn--primary {
+    background-color: var(--vn-brand);
+    border-color: var(--vn-brand);
+    color: #ffffff;
+}
+
+.vn-btn--primary:hover:not(:disabled) {
+    background-color: var(--vn-brand-hover);
+}
+
+.vn-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.vn-meta-code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+}

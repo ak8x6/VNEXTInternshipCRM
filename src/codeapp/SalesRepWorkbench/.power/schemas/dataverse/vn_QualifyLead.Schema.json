@@ -1,0 +1,88 @@
+{
+  "name": "vn_QualifyLead",
+  "title": "vn_QualifyLead",
+  "type": "Microsoft.PowerApps/dataverseOperation",
+  "entitySetName": "vn_leads",
+  "properties": {
+    "displayName": "vn_QualifyLead",
+    "swagger": {
+      "swagger": "2.0",
+      "info": {
+        "title": "vn_QualifyLead",
+        "version": "1.0"
+      },
+      "basePath": "/api/data/v9.2",
+      "paths": {
+        "/vn_leads({id})/Microsoft.Dynamics.CRM.vn_QualifyLead": {
+          "post": {
+            "operationId": "vn_QualifyLead",
+            "parameters": [
+              {
+                "name": "id",
+                "in": "path",
+                "required": true,
+                "type": "string",
+                "format": "guid",
+                "x-ms-dataverse-type": "UniqueidentifierType",
+                "x-ms-csdl-type": "Edm.Guid"
+              },
+              {
+                "name": "ExpectedRowVersion",
+                "in": "body",
+                "required": false,
+                "type": "string",
+                "x-ms-dataverse-type": "StringType",
+                "x-ms-csdl-type": "Edm.String"
+              },
+              {
+                "name": "ExistingAccountId",
+                "in": "body",
+                "required": false,
+                "type": "string",
+                "format": "guid",
+                "x-ms-dataverse-type": "UniqueidentifierType",
+                "x-ms-csdl-type": "Edm.Guid"
+              },
+              {
+                "name": "ExistingContactId",
+                "in": "body",
+                "required": false,
+                "type": "string",
+                "format": "guid",
+                "x-ms-dataverse-type": "UniqueidentifierType",
+                "x-ms-csdl-type": "Edm.Guid"
+              },
+              {
+                "name": "OpportunityName",
+                "in": "body",
+                "required": true,
+                "type": "string",
+                "x-ms-dataverse-type": "StringType",
+                "x-ms-csdl-type": "Edm.String"
+              },
+              {
+                "name": "ExpectedCloseDate",
+                "in": "body",
+                "required": true,
+                "type": "string",
+                "format": "datetimeoffset",
+                "x-ms-dataverse-type": "DateTimeType",
+                "x-ms-csdl-type": "Edm.DateTimeOffset"
+              }
+            ],
+            "responses": {
+              "200": {
+                "description": "Success",
+                "schema": {
+                  "type": "object",
+                  "x-ms-dataverse-type": "LookupType",
+                  "x-ms-csdl-type": "mscrm.vn_QualifyLeadResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
