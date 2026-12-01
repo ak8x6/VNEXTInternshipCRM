@@ -1,7 +1,7 @@
 # VNEXT Internship CRM — Master Data & Record Inventory
 
 **Solution:** `VNEXTInternshipCRM` | **Publisher Prefix:** `vn` | **Base Currency:** `USD` (`$`, Precision `2`; Product Unit Price Precision `4`) | **Time Zone:** `UTC`  
-**Last Synchronized & Audited Against Live Dataverse:** `2026-11-27` *(Milestone 3 Complete — Transactional CRM & Live Demo Pack)*  
+**Last Synchronized & Audited Against Live Dataverse:** `2026-12-01` *(Milestone 4 Complete — Curated Demo Dataset 100% Untouched)*  
 **Data Standard:** 100% Synthetic B2B Records (`@example.com` / `@example.test`), Zero Real-World PII
 
 ---
@@ -196,6 +196,10 @@ Because `PL01`–`PL03` intentionally prohibit `DELETE` on Leads, Opportunities,
 - **Products:** `13` `M3E2E-PRD-R1..R13` records — all `13/13` **Inactive** (hidden from `V16` & `vn_dlg_line.html`).
 - **Accounts / Contacts:** `25` test Accounts & `13` test Contacts **Inactive**; `4` Accounts & `4` Contacts lawfully retained Active by `PL01` `[CRM017]` because they back archived open test deals.
 - **Transactional Test Evidence:** `33` `[M3-*]` Leads, `11` `[M3-*]` Opportunities, `8` Lines, `11` BPFs, `3` Tasks, `1` Phone Call — all clearly prefixed `[M3-*]` and owned exclusively by test runs.
+
+### 10.3 Automated M4 Verification Archive (`M4VERIFY-*`)
+
+During Milestone 4 live verification (`2026-12-01`), an isolated `15`-check E2E suite verified `CA01` narrow Lead edits, cross-BU denials, `[CRM001]`/`[CRM002]`/`[CRM003]`/`[CRM013]`/`[CRM021]`, all 3 `EXT10` paths, and idempotent replay using temporary `M4VERIFY-*` records without modifying any curated demo record above. Because `PL02` `[CRM017]` / `[CRM006]` intentionally preserve historical sales records, all temporary `M4VERIFY-*` records were retired cleanly through official M3 lifecycle transitions (`3` Qualified + `1` Disqualified Leads, `3` Opportunities closed Lost via `EXT11`, `1` Account & `2` Contacts deactivated) — leaving **`0` active `M4VERIFY-*` records** across every Active view, pipeline, and `Today (CA01)` queue.
 
 ---
 

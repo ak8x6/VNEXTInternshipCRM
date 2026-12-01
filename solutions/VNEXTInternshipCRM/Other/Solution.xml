@@ -97,6 +97,7 @@
       <RootComponent type="29" id="{98705fdd-c4ee-4c02-b91d-41f196f33f8a}" behavior="0" />
       <RootComponent type="29" id="{b8840bdc-dd2f-49ce-80e4-03f3c8b863c5}" behavior="0" />
       <RootComponent type="29" id="{e410aef6-e8e8-4a59-8869-40eb47d8f874}" behavior="0" />
+      <RootComponent type="300" schemaName="vn_vnextsalesrepworkbench_c60d2" behavior="0" />
       <RootComponent type="60" id="{870d87b2-17e4-f111-84ea-002248db522e}" behavior="0" />
       <RootComponent type="60" id="{fe113b41-17e4-f111-84ea-002248db522e}" behavior="0" />
       <RootComponent type="61" schemaName="vn_crm_common.js" behavior="0" />
