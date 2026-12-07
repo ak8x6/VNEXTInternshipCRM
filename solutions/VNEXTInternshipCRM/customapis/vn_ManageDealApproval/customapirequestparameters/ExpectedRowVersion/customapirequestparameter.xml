@@ -1,0 +1,12 @@
+<customapirequestparameter uniquename="ExpectedRowVersion">
+  <description default="Parent Opportunity RowVersion / ETag required for Submit and Cancel; RecordDecision reads fresh version server-side.">
+    <label description="Parent Opportunity RowVersion / ETag required for Submit and Cancel; RecordDecision reads fresh version server-side." languagecode="1033" />
+  </description>
+  <displayname default="Expected Row Version">
+    <label description="Expected Row Version" languagecode="1033" />
+  </displayname>
+  <iscustomizable>0</iscustomizable>
+  <isoptional>1</isoptional>
+  <name>vn_ManageDealApproval.ExpectedRowVersion</name>
+  <type>10</type>
+</customapirequestparameter>

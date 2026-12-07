@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Workflow WorkflowId="{7f0d7c6f-0ff2-f111-a5ed-002248db522e}" Name="WF04 - Commercial Approval Coordination" Description="Coordinates genuine human Manager approval for Pending vn_approvalrequest rows created by EXT13 Submit: reads immutable server-resolved vn_approver via Automation Worker, dispatches a real Power Automate Approval (retryPolicy=none, enableReassignment=false), invokes bound EXT13 RecordDecision with responder Entra OID, notifies deal owner via WF00-Notify, and never direct-PATCHes Approval Requests or auto-resubmits on Reject." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <JsonFileName>/Workflows/WF04-CommercialApprovalCoordination-7F0D7C6F-0FF2-F111-A5ED-002248DB522E.json</JsonFileName>
+  <Type>1</Type>
+  <Subprocess>0</Subprocess>
+  <Category>5</Category>
+  <Mode>0</Mode>
+  <Scope>4</Scope>
+  <OnDemand>0</OnDemand>
+  <TriggerOnCreate>0</TriggerOnCreate>
+  <TriggerOnDelete>0</TriggerOnDelete>
+  <AsyncAutodelete>0</AsyncAutodelete>
+  <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
+  <StateCode>1</StateCode>
+  <StatusCode>2</StatusCode>
+  <RunAs>1</RunAs>
+  <IsTransacted>1</IsTransacted>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsCustomizable>1</IsCustomizable>
+  <BusinessProcessType>0</BusinessProcessType>
+  <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
+  <ModernFlowType>0</ModernFlowType>
+  <PrimaryEntity>none</PrimaryEntity>
+  <LocalizedNames>
+    <LocalizedName languagecode="1033" description="WF04 - Commercial Approval Coordination" />
+  </LocalizedNames>
+  <Descriptions>
+    <Description languagecode="1033" description="Coordinates genuine human Manager approval for Pending vn_approvalrequest rows created by EXT13 Submit: reads immutable server-resolved vn_approver via Automation Worker, dispatches a real Power Automate Approval (retryPolicy=none, enableReassignment=false), invokes bound EXT13 RecordDecision with responder Entra OID, notifies deal owner via WF00-Notify, and never direct-PATCHes Approval Requests or auto-resubmits on Reject." />
+  </Descriptions>
+</Workflow>

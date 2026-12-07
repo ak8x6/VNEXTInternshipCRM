@@ -8,6 +8,10 @@
     <PluginType AssemblyQualifiedName="VNEXT.CRM.Plugins.Apis.EditOpportunityLineApiPlugin, VNEXT.CRM.Plugins, Version=1.0.0.0, Culture=neutral, PublicKeyToken=d0a6c558d4ce78b7" PluginTypeId="900f5f8e-44e7-f111-84ea-002248db522e" Name="VNEXT.CRM.Plugins.Apis.EditOpportunityLineApiPlugin">
       <FriendlyName>EditOpportunityLineApiPlugin</FriendlyName>
     </PluginType>
+    <PluginType AssemblyQualifiedName="VNEXT.CRM.Plugins.Apis.ManageDealApprovalApiPlugin, VNEXT.CRM.Plugins, Version=1.0.0.0, Culture=neutral, PublicKeyToken=d0a6c558d4ce78b7" PluginTypeId="d8ddbcb4-06f2-f111-a5ed-002248db522e" Name="ManageDealApprovalApiPlugin">
+      <Description>EXT13 synchronous Custom API main operation for vn_ManageDealApproval (Submit, RecordDecision, Cancel).</Description>
+      <FriendlyName>EXT13 ManageDealApprovalApiPlugin</FriendlyName>
+    </PluginType>
     <PluginType AssemblyQualifiedName="VNEXT.CRM.Plugins.Apis.QualifyLeadApiPlugin, VNEXT.CRM.Plugins, Version=1.0.0.0, Culture=neutral, PublicKeyToken=d0a6c558d4ce78b7" PluginTypeId="8e0f5f8e-44e7-f111-84ea-002248db522e" Name="VNEXT.CRM.Plugins.Apis.QualifyLeadApiPlugin">
       <FriendlyName>QualifyLeadApiPlugin</FriendlyName>
     </PluginType>

@@ -1,0 +1,20 @@
+<customapi uniquename="vn_ManageDealApproval">
+  <allowedcustomprocessingsteptype>0</allowedcustomprocessingsteptype>
+  <bindingtype>1</bindingtype>
+  <boundentitylogicalname>vn_opportunity</boundentitylogicalname>
+  <description default="EXT13 Opportunity-bound synchronous Custom API for Submit, RecordDecision (Worker-only), and Cancel (Sales Administrator only).">
+    <label description="EXT13 Opportunity-bound synchronous Custom API for Submit, RecordDecision (Worker-only), and Cancel (Sales Administrator only)." languagecode="1033" />
+  </description>
+  <displayname default="Manage Deal Approval">
+    <label description="Manage Deal Approval" languagecode="1033" />
+  </displayname>
+  <executeprivilegename>prvReadvn_opportunity</executeprivilegename>
+  <iscustomizable>0</iscustomizable>
+  <isfunction>0</isfunction>
+  <isprivate>0</isprivate>
+  <name>vn_ManageDealApproval</name>
+  <plugintypeid>
+    <plugintypeexportkey>d8ddbcb4-06f2-f111-a5ed-002248db522e</plugintypeexportkey>
+  </plugintypeid>
+  <workflowsdkstepenabled>0</workflowsdkstepenabled>
+</customapi>

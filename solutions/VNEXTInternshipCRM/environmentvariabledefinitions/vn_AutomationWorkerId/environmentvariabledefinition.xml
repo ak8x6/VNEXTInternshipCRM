@@ -1,0 +1,13 @@
+<environmentvariabledefinition schemaname="vn_AutomationWorkerId">
+  <description default="Dataverse systemuserid GUID of the approved, enabled VNEXT Automation Worker principal verified at runtime by EXT13 RecordDecision.">
+    <label description="Dataverse systemuserid GUID of the approved, enabled VNEXT Automation Worker principal verified at runtime by EXT13 RecordDecision." languagecode="1033" />
+  </description>
+  <displayname default="Automation Worker User ID">
+    <label description="Automation Worker User ID" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

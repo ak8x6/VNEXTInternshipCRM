@@ -1,0 +1,11 @@
+<customapiresponseproperty uniquename="Accepted">
+  <description default="True when the server accepted and persisted the approval operation.">
+    <label description="True when the server accepted and persisted the approval operation." languagecode="1033" />
+  </description>
+  <displayname default="Accepted">
+    <label description="Accepted" languagecode="1033" />
+  </displayname>
+  <iscustomizable>0</iscustomizable>
+  <name>vn_ManageDealApproval.Accepted</name>
+  <type>0</type>
+</customapiresponseproperty>

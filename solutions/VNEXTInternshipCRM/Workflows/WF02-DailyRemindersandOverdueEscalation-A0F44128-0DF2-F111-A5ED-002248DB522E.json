@@ -1,0 +1,655 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "vn_cr_dataverse_worker"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "Recurrence_0900_UTC": {
+          "type": "Recurrence",
+          "recurrence": {
+            "frequency": "Day",
+            "interval": 1,
+            "timeZone": "UTC",
+            "schedule": {
+              "hours": [
+                "9"
+              ],
+              "minutes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "Init_varDigestResults": {
+          "runAfter": {},
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varDigestResults",
+                "type": "array",
+                "value": []
+              }
+            ]
+          }
+        },
+        "Init_varEscalationResults": {
+          "runAfter": {},
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varEscalationResults",
+                "type": "array",
+                "value": []
+              }
+            ]
+          }
+        },
+        "Init_varMissingManagerWarnings": {
+          "runAfter": {},
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varMissingManagerWarnings",
+                "type": "array",
+                "value": []
+              }
+            ]
+          }
+        },
+        "Get_EscalationDays_EnvVar": {
+          "runAfter": {
+            "Init_varDigestResults": [
+              "Succeeded"
+            ],
+            "Init_varEscalationResults": [
+              "Succeeded"
+            ],
+            "Init_varMissingManagerWarnings": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "environmentvariabledefinitions",
+              "$filter": "schemaname eq 'vn_EscalationDays'",
+              "$select": "environmentvariabledefinitionid,defaultvalue",
+              "$expand": "environmentvariabledefinition_environmentvariablevalue($select=value)",
+              "$top": 1
+            },
+            "authentication": "@parameters('$authentication')",
+            "retryPolicy": {
+              "type": "exponential",
+              "count": 3,
+              "interval": "PT5S",
+              "maximumInterval": "PT30S"
+            }
+          }
+        },
+        "Compose_Escalation_Days": {
+          "runAfter": {
+            "Get_EscalationDays_EnvVar": [
+              "Succeeded"
+            ]
+          },
+          "type": "Compose",
+          "inputs": "@int(coalesce(first(first(outputs('Get_EscalationDays_EnvVar')?['body/value'])?['environmentvariabledefinition_environmentvariablevalue'])?['value'], first(outputs('Get_EscalationDays_EnvVar')?['body/value'])?['defaultvalue'], '7'))"
+        },
+        "Compose_Schedule_Context": {
+          "runAfter": {
+            "Compose_Escalation_Days": [
+              "Succeeded"
+            ]
+          },
+          "type": "Compose",
+          "inputs": {
+            "runDateUtc": "@formatDateTime(utcNow(), 'yyyy-MM-dd')",
+            "tomorrowStartUtc": "@formatDateTime(addDays(startOfDay(utcNow()), 1), 'yyyy-MM-ddTHH:mm:ssZ')",
+            "escalationDays": "@outputs('Compose_Escalation_Days')",
+            "escalationCutoffDateUtc": "@formatDateTime(addDays(startOfDay(utcNow()), mul(-1, outputs('Compose_Escalation_Days'))), 'yyyy-MM-dd')",
+            "escalationCutoffEndUtc": "@formatDateTime(addDays(startOfDay(utcNow()), add(1, mul(-1, outputs('Compose_Escalation_Days')))), 'yyyy-MM-ddTHH:mm:ssZ')"
+          }
+        },
+        "List_Due_Open_Leads": {
+          "runAfter": {
+            "Compose_Schedule_Context": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "runtimeConfiguration": {
+            "paginationPolicy": {
+              "minimumItemCount": 5000
+            }
+          },
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "vn_leads",
+              "$filter": "@concat('statecode eq 0 and vn_nextfollowupdate le ', outputs('Compose_Schedule_Context')?['runDateUtc'])",
+              "$select": "vn_leadid,vn_name,vn_nextfollowupdate,vn_nextstep,_ownerid_value",
+              "$orderby": "vn_nextfollowupdate asc"
+            },
+            "authentication": "@parameters('$authentication')",
+            "retryPolicy": {
+              "type": "exponential",
+              "count": 3,
+              "interval": "PT5S",
+              "maximumInterval": "PT30S"
+            }
+          }
+        },
+        "List_Due_Open_Activities": {
+          "runAfter": {
+            "Compose_Schedule_Context": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "runtimeConfiguration": {
+            "paginationPolicy": {
+              "minimumItemCount": 5000
+            }
+          },
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "activitypointers",
+              "$filter": "@concat('statecode eq 0 and (activitytypecode eq ''task'' or activitytypecode eq ''phonecall'') and scheduledend lt ', outputs('Compose_Schedule_Context')?['tomorrowStartUtc'])",
+              "$select": "activityid,subject,activitytypecode,scheduledend,prioritycode,_ownerid_value",
+              "$orderby": "scheduledend asc"
+            },
+            "authentication": "@parameters('$authentication')",
+            "retryPolicy": {
+              "type": "exponential",
+              "count": 3,
+              "interval": "PT5S",
+              "maximumInterval": "PT30S"
+            }
+          }
+        },
+        "Select_Lead_Owners": {
+          "runAfter": {
+            "List_Due_Open_Leads": [
+              "Succeeded"
+            ]
+          },
+          "type": "Select",
+          "inputs": {
+            "from": "@outputs('List_Due_Open_Leads')?['body/value']",
+            "select": "@item()?['_ownerid_value']"
+          }
+        },
+        "Select_Activity_Owners": {
+          "runAfter": {
+            "List_Due_Open_Activities": [
+              "Succeeded"
+            ]
+          },
+          "type": "Select",
+          "inputs": {
+            "from": "@outputs('List_Due_Open_Activities')?['body/value']",
+            "select": "@item()?['_ownerid_value']"
+          }
+        },
+        "Compose_Distinct_Owners": {
+          "runAfter": {
+            "Select_Lead_Owners": [
+              "Succeeded"
+            ],
+            "Select_Activity_Owners": [
+              "Succeeded"
+            ]
+          },
+          "type": "Compose",
+          "inputs": "@union(body('Select_Lead_Owners'), body('Select_Activity_Owners'))"
+        },
+        "ForEach_Owner": {
+          "runAfter": {
+            "Compose_Distinct_Owners": [
+              "Succeeded"
+            ]
+          },
+          "type": "Foreach",
+          "foreach": "@outputs('Compose_Distinct_Owners')",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          },
+          "actions": {
+            "Get_Owner_User": {
+              "runAfter": {},
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "GetItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "systemusers",
+                  "recordId": "@items('ForEach_Owner')",
+                  "$select": "systemuserid,fullname,internalemailaddress,isdisabled,_parentsystemuserid_value"
+                },
+                "authentication": "@parameters('$authentication')",
+                "retryPolicy": {
+                  "type": "exponential",
+                  "count": 3,
+                  "interval": "PT5S",
+                  "maximumInterval": "PT30S"
+                }
+              }
+            },
+            "Filter_Owner_Leads": {
+              "runAfter": {
+                "Get_Owner_User": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Query",
+              "inputs": {
+                "from": "@outputs('List_Due_Open_Leads')?['body/value']",
+                "where": "@equals(item()?['_ownerid_value'], items('ForEach_Owner'))"
+              }
+            },
+            "Filter_Owner_Activities": {
+              "runAfter": {
+                "Get_Owner_User": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Query",
+              "inputs": {
+                "from": "@outputs('List_Due_Open_Activities')?['body/value']",
+                "where": "@equals(item()?['_ownerid_value'], items('ForEach_Owner'))"
+              }
+            },
+            "Select_Digest_Lead_Lines": {
+              "runAfter": {
+                "Filter_Owner_Leads": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Select",
+              "inputs": {
+                "from": "@body('Filter_Owner_Leads')",
+                "select": "@concat('- [Lead] ', coalesce(item()?['vn_name'], 'Unnamed Lead'), ' | Due: ', take(string(item()?['vn_nextfollowupdate']), 10), ' | Next Step: ', coalesce(item()?['vn_nextstep'], 'None'))"
+              }
+            },
+            "Select_Digest_Activity_Lines": {
+              "runAfter": {
+                "Filter_Owner_Activities": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Select",
+              "inputs": {
+                "from": "@body('Filter_Owner_Activities')",
+                "select": "@concat('- [', toUpper(coalesce(item()?['activitytypecode'], 'ACTIVITY')), '] ', coalesce(item()?['subject'], 'Untitled'), ' | Due UTC: ', coalesce(item()?['scheduledend'], 'N/A'))"
+              }
+            },
+            "Compose_Owner_Digest_Body": {
+              "runAfter": {
+                "Select_Digest_Lead_Lines": [
+                  "Succeeded"
+                ],
+                "Select_Digest_Activity_Lines": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Compose",
+              "inputs": "@concat('Daily Work Digest for ', coalesce(outputs('Get_Owner_User')?['body/fullname'], 'Owner'), ' (', outputs('Compose_Schedule_Context')?['runDateUtc'], ' UTC)', decodeUriComponent('%0A'), 'Due/Overdue Open Leads (', string(length(body('Filter_Owner_Leads'))), '):', decodeUriComponent('%0A'), if(greater(length(body('Select_Digest_Lead_Lines')), 0), join(body('Select_Digest_Lead_Lines'), decodeUriComponent('%0A')), '- None'), decodeUriComponent('%0A%0A'), 'Due/Overdue Open Tasks & Phone Calls (', string(length(body('Filter_Owner_Activities'))), '):', decodeUriComponent('%0A'), if(greater(length(body('Select_Digest_Activity_Lines')), 0), join(body('Select_Digest_Activity_Lines'), decodeUriComponent('%0A')), '- None'))"
+            },
+            "Scope_Send_Owner_Digest": {
+              "runAfter": {
+                "Compose_Owner_Digest_Body": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Scope",
+              "actions": {
+                "Run_WF00_Owner_Digest": {
+                  "runAfter": {},
+                  "type": "Workflow",
+                  "inputs": {
+                    "host": {
+                      "workflowReferenceName": "96639ea2-0bf2-f111-a5ed-002248db522e"
+                    },
+                    "body": {
+                      "text": "@coalesce(outputs('Get_Owner_User')?['body/internalemailaddress'], '')",
+                      "text_1": "@concat('Daily CRM Digest - ', outputs('Compose_Schedule_Context')?['runDateUtc'], ' UTC (', string(add(length(body('Filter_Owner_Leads')), length(body('Filter_Owner_Activities')))), ' items)')",
+                      "text_2": "Daily Reminder",
+                      "text_3": "@outputs('Compose_Owner_Digest_Body')",
+                      "text_4": "",
+                      "text_5": "@concat('digest:', outputs('Compose_Schedule_Context')?['runDateUtc'], ':', items('ForEach_Owner'))",
+                      "text_6": "WF02",
+                      "text_7": "@workflow()['run']['name']"
+                    },
+                    "retryPolicy": {
+                      "type": "none"
+                    }
+                  }
+                }
+              }
+            },
+            "Append_Digest_Result": {
+              "runAfter": {
+                "Scope_Send_Owner_Digest": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "type": "AppendToArrayVariable",
+              "inputs": {
+                "name": "varDigestResults",
+                "value": {
+                  "ownerId": "@items('ForEach_Owner')",
+                  "ownerName": "@coalesce(outputs('Get_Owner_User')?['body/fullname'], '')",
+                  "leadCount": "@length(body('Filter_Owner_Leads'))",
+                  "activityCount": "@length(body('Filter_Owner_Activities'))",
+                  "notifyResult": "@coalesce(outputs('Run_WF00_Owner_Digest')?['body'], 'FailedOrSkipped')"
+                }
+              }
+            },
+            "Filter_Overdue_Leads": {
+              "runAfter": {
+                "Append_Digest_Result": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Query",
+              "inputs": {
+                "from": "@body('Filter_Owner_Leads')",
+                "where": "@lessOrEquals(take(string(item()?['vn_nextfollowupdate']), 10), outputs('Compose_Schedule_Context')?['escalationCutoffDateUtc'])"
+              }
+            },
+            "Filter_Overdue_Activities": {
+              "runAfter": {
+                "Append_Digest_Result": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Query",
+              "inputs": {
+                "from": "@body('Filter_Owner_Activities')",
+                "where": "@less(item()?['scheduledend'], outputs('Compose_Schedule_Context')?['escalationCutoffEndUtc'])"
+              }
+            },
+            "Condition_Has_Overdue_Escalation": {
+              "runAfter": {
+                "Filter_Overdue_Leads": [
+                  "Succeeded"
+                ],
+                "Filter_Overdue_Activities": [
+                  "Succeeded"
+                ]
+              },
+              "type": "If",
+              "expression": {
+                "greater": [
+                  "@add(length(body('Filter_Overdue_Leads')), length(body('Filter_Overdue_Activities')))",
+                  0
+                ]
+              },
+              "actions": {
+                "Condition_Owner_Has_Manager": {
+                  "runAfter": {},
+                  "type": "If",
+                  "expression": {
+                    "not": {
+                      "equals": [
+                        "@coalesce(outputs('Get_Owner_User')?['body/_parentsystemuserid_value'], '')",
+                        ""
+                      ]
+                    }
+                  },
+                  "actions": {
+                    "Get_Owner_Manager": {
+                      "runAfter": {},
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_commondataserviceforapps",
+                          "operationId": "GetItem",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                        },
+                        "parameters": {
+                          "entityName": "systemusers",
+                          "recordId": "@outputs('Get_Owner_User')?['body/_parentsystemuserid_value']",
+                          "$select": "systemuserid,fullname,internalemailaddress,isdisabled"
+                        },
+                        "authentication": "@parameters('$authentication')",
+                        "retryPolicy": {
+                          "type": "exponential",
+                          "count": 3,
+                          "interval": "PT5S",
+                          "maximumInterval": "PT30S"
+                        }
+                      }
+                    },
+                    "Condition_Manager_Valid": {
+                      "runAfter": {
+                        "Get_Owner_Manager": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "If",
+                      "expression": {
+                        "and": [
+                          {
+                            "not": {
+                              "equals": [
+                                "@outputs('Get_Owner_Manager')?['body/isdisabled']",
+                                true
+                              ]
+                            }
+                          },
+                          {
+                            "not": {
+                              "equals": [
+                                "@trim(coalesce(outputs('Get_Owner_Manager')?['body/internalemailaddress'], ''))",
+                                ""
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "actions": {
+                        "Select_Esc_Lead_Lines": {
+                          "runAfter": {},
+                          "type": "Select",
+                          "inputs": {
+                            "from": "@body('Filter_Overdue_Leads')",
+                            "select": "@concat('- [Lead >= ', string(outputs('Compose_Schedule_Context')?['escalationDays']), 'd overdue] ', coalesce(item()?['vn_name'], 'Unnamed Lead'), ' | Due: ', take(string(item()?['vn_nextfollowupdate']), 10))"
+                          }
+                        },
+                        "Select_Esc_Activity_Lines": {
+                          "runAfter": {},
+                          "type": "Select",
+                          "inputs": {
+                            "from": "@body('Filter_Overdue_Activities')",
+                            "select": "@concat('- [', toUpper(coalesce(item()?['activitytypecode'], 'ACTIVITY')), ' >= ', string(outputs('Compose_Schedule_Context')?['escalationDays']), 'd overdue] ', coalesce(item()?['subject'], 'Untitled'), ' | Due UTC: ', coalesce(item()?['scheduledend'], 'N/A'))"
+                          }
+                        },
+                        "Compose_Escalation_Body": {
+                          "runAfter": {
+                            "Select_Esc_Lead_Lines": [
+                              "Succeeded"
+                            ],
+                            "Select_Esc_Activity_Lines": [
+                              "Succeeded"
+                            ]
+                          },
+                          "type": "Compose",
+                          "inputs": "@concat('Overdue Escalation Alert (', outputs('Compose_Schedule_Context')?['runDateUtc'], ' UTC) for ', coalesce(outputs('Get_Owner_User')?['body/fullname'], 'Owner'), ' - items >= ', string(outputs('Compose_Schedule_Context')?['escalationDays']), ' UTC days overdue (cutoff <= ', outputs('Compose_Schedule_Context')?['escalationCutoffDateUtc'], '):', decodeUriComponent('%0A%0A'), 'Overdue Leads (', string(length(body('Filter_Overdue_Leads'))), '):', decodeUriComponent('%0A'), if(greater(length(body('Select_Esc_Lead_Lines')), 0), join(body('Select_Esc_Lead_Lines'), decodeUriComponent('%0A')), '- None'), decodeUriComponent('%0A%0A'), 'Overdue Tasks & Phone Calls (', string(length(body('Filter_Overdue_Activities'))), '):', decodeUriComponent('%0A'), if(greater(length(body('Select_Esc_Activity_Lines')), 0), join(body('Select_Esc_Activity_Lines'), decodeUriComponent('%0A')), '- None'))"
+                        },
+                        "Scope_Send_Manager_Escalation": {
+                          "runAfter": {
+                            "Compose_Escalation_Body": [
+                              "Succeeded"
+                            ]
+                          },
+                          "type": "Scope",
+                          "actions": {
+                            "Run_WF00_Manager_Escalation": {
+                              "runAfter": {},
+                              "type": "Workflow",
+                              "inputs": {
+                                "host": {
+                                  "workflowReferenceName": "96639ea2-0bf2-f111-a5ed-002248db522e"
+                                },
+                                "body": {
+                                  "text": "@outputs('Get_Owner_Manager')?['body/internalemailaddress']",
+                                  "text_1": "@concat('Overdue Work Escalation (>= ', string(outputs('Compose_Schedule_Context')?['escalationDays']), 'd): ', coalesce(outputs('Get_Owner_User')?['body/fullname'], 'Owner'), ' - ', outputs('Compose_Schedule_Context')?['runDateUtc'], ' UTC')",
+                                  "text_2": "Overdue Escalation",
+                                  "text_3": "@outputs('Compose_Escalation_Body')",
+                                  "text_4": "",
+                                  "text_5": "@concat('escalation:', outputs('Compose_Schedule_Context')?['runDateUtc'], ':', items('ForEach_Owner'), ':', outputs('Get_Owner_Manager')?['body/systemuserid'])",
+                                  "text_6": "WF02",
+                                  "text_7": "@workflow()['run']['name']"
+                                },
+                                "retryPolicy": {
+                                  "type": "none"
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "Append_Escalation_Result": {
+                          "runAfter": {
+                            "Scope_Send_Manager_Escalation": [
+                              "Succeeded",
+                              "Failed",
+                              "TimedOut"
+                            ]
+                          },
+                          "type": "AppendToArrayVariable",
+                          "inputs": {
+                            "name": "varEscalationResults",
+                            "value": {
+                              "ownerId": "@items('ForEach_Owner')",
+                              "ownerName": "@coalesce(outputs('Get_Owner_User')?['body/fullname'], '')",
+                              "managerId": "@outputs('Get_Owner_Manager')?['body/systemuserid']",
+                              "managerName": "@coalesce(outputs('Get_Owner_Manager')?['body/fullname'], '')",
+                              "overdueLeadCount": "@length(body('Filter_Overdue_Leads'))",
+                              "overdueActivityCount": "@length(body('Filter_Overdue_Activities'))",
+                              "notifyResult": "@coalesce(outputs('Run_WF00_Manager_Escalation')?['body'], 'FailedOrSkipped')"
+                            }
+                          }
+                        }
+                      },
+                      "else": {
+                        "actions": {
+                          "Append_Disabled_Manager_Warning": {
+                            "runAfter": {},
+                            "type": "AppendToArrayVariable",
+                            "inputs": {
+                              "name": "varMissingManagerWarnings",
+                              "value": {
+                                "ownerId": "@items('ForEach_Owner')",
+                                "ownerName": "@coalesce(outputs('Get_Owner_User')?['body/fullname'], '')",
+                                "managerId": "@outputs('Get_Owner_User')?['body/_parentsystemuserid_value']",
+                                "overdueLeadCount": "@length(body('Filter_Overdue_Leads'))",
+                                "overdueActivityCount": "@length(body('Filter_Overdue_Activities'))",
+                                "reason": "Native Manager is disabled or missing an internal email address; owner digest still delivered."
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {
+                      "Append_Missing_Manager_Warning": {
+                        "runAfter": {},
+                        "type": "AppendToArrayVariable",
+                        "inputs": {
+                          "name": "varMissingManagerWarnings",
+                          "value": {
+                            "ownerId": "@items('ForEach_Owner')",
+                            "ownerName": "@coalesce(outputs('Get_Owner_User')?['body/fullname'], '')",
+                            "managerId": null,
+                            "overdueLeadCount": "@length(body('Filter_Overdue_Leads'))",
+                            "overdueActivityCount": "@length(body('Filter_Overdue_Activities'))",
+                            "reason": "Owner has no native Manager (systemuser.parentsystemuserid) configured; owner digest still delivered."
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              }
+            }
+          }
+        },
+        "Compose_WF02_Run_Summary": {
+          "runAfter": {
+            "ForEach_Owner": [
+              "Succeeded"
+            ]
+          },
+          "type": "Compose",
+          "inputs": {
+            "runDateUtc": "@outputs('Compose_Schedule_Context')?['runDateUtc']",
+            "escalationDays": "@outputs('Compose_Schedule_Context')?['escalationDays']",
+            "escalationCutoffDateUtc": "@outputs('Compose_Schedule_Context')?['escalationCutoffDateUtc']",
+            "totalDueLeads": "@length(outputs('List_Due_Open_Leads')?['body/value'])",
+            "totalDueActivities": "@length(outputs('List_Due_Open_Activities')?['body/value'])",
+            "distinctOwnersCount": "@length(outputs('Compose_Distinct_Owners'))",
+            "digests": "@variables('varDigestResults')",
+            "escalations": "@variables('varEscalationResults')",
+            "missingManagerWarnings": "@variables('varMissingManagerWarnings')"
+          }
+        }
+      },
+      "outputs": {}
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

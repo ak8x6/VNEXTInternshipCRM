@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<ImportExportXml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26112.144" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26112.00144">
+<ImportExportXml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26113.148" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26113.00148">
   <Entities />
   <Roles />
   <Workflows />
@@ -18,6 +18,35 @@
   <AppModules />
   <EntityDataProviders />
   <CanvasApps />
+  <connectionreferences>
+    <connectionreference connectionreferencelogicalname="vn_cr_approvals_worker">
+      <connectionreferencedisplayname>VNEXT Approvals Worker</connectionreferencedisplayname>
+      <connectorid>/providers/Microsoft.PowerApps/apis/shared_approvals</connectorid>
+      <description>Power Automate Approvals connector bound to the approved VNEXT Automation Worker for WF04 genuine human Manager approvals.</description>
+      <iscustomizable>1</iscustomizable>
+      <promptingbehavior>0</promptingbehavior>
+      <statecode>0</statecode>
+      <statuscode>1</statuscode>
+    </connectionreference>
+    <connectionreference connectionreferencelogicalname="vn_cr_dataverse_worker">
+      <connectionreferencedisplayname>VNEXT Dataverse Worker</connectionreferencedisplayname>
+      <connectorid>/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps</connectorid>
+      <description>Microsoft Dataverse connection authenticated as the approved VNEXT Automation Worker for WF01, WF02, and WF04 EXT13 RecordDecision.</description>
+      <iscustomizable>1</iscustomizable>
+      <promptingbehavior>0</promptingbehavior>
+      <statecode>0</statecode>
+      <statuscode>1</statuscode>
+    </connectionreference>
+    <connectionreference connectionreferencelogicalname="vn_cr_office365_notify">
+      <connectionreferencedisplayname>VNEXT Outlook Notify</connectionreferencedisplayname>
+      <connectorid>/providers/Microsoft.PowerApps/apis/shared_office365</connectorid>
+      <description>Office 365 Outlook connector bound to the approved VNEXT Automation Worker for WF00-Notify internal reminders, digests, and notifications.</description>
+      <iscustomizable>1</iscustomizable>
+      <promptingbehavior>0</promptingbehavior>
+      <statecode>0</statecode>
+      <statuscode>1</statuscode>
+    </connectionreference>
+  </connectionreferences>
   <Languages>
     <Language>1033</Language>
   </Languages>

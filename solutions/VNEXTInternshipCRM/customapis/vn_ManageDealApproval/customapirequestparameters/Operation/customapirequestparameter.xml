@@ -1,0 +1,12 @@
+<customapirequestparameter uniquename="Operation">
+  <description default="Required server-allowlisted operation: Submit, RecordDecision, or Cancel.">
+    <label description="Required server-allowlisted operation: Submit, RecordDecision, or Cancel." languagecode="1033" />
+  </description>
+  <displayname default="Operation">
+    <label description="Operation" languagecode="1033" />
+  </displayname>
+  <iscustomizable>0</iscustomizable>
+  <isoptional>0</isoptional>
+  <name>vn_ManageDealApproval.Operation</name>
+  <type>10</type>
+</customapirequestparameter>

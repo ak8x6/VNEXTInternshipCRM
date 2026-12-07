@@ -840,7 +840,7 @@ var VNEXTCRM = VNEXTCRM || {};
     };
 
     /**
-     * Command: Open Approval dialog (vn_dlg_approval.html — M5 EXT13 / WF04 prerequisite notice).
+     * Command: Open Approval dialog (vn_dlg_approval.html -> EXT13 vn_ManageDealApproval).
      * @param {Object} primaryControl
      * @param {string} operationMode - "Submit" | "Cancel"
      */
@@ -852,12 +852,16 @@ var VNEXTCRM = VNEXTCRM || {};
         var oppId = cleanGuid(rawOppId);
         if (!oppId) {
             Xrm.Navigation.openAlertDialog({
-                text: "Please save the Opportunity before viewing approval details.",
+                text: "Please save the Opportunity before managing deal approvals.",
                 title: "Unsaved Record"
             });
             return;
         }
         var mode = (operationMode === "Cancel") ? "Cancel" : "Submit";
+
+        if (guardDirtyForm(formContext, mode === "Cancel" ? "Cancel Approval" : "Submit Approval")) {
+            return;
+        }
 
         var approvalAttr = formContext.getAttribute("vn_currentapproval");
         var currentApproval = approvalAttr ? approvalAttr.getValue() : null;
@@ -884,8 +888,8 @@ var VNEXTCRM = VNEXTCRM || {};
             };
             var navigationOptions = {
                 target: 2,
-                width: { value: 680, unit: "px" },
-                height: { value: 560, unit: "px" },
+                width: { value: 700, unit: "px" },
+                height: { value: 640, unit: "px" },
                 position: 1,
                 title: (mode === "Cancel" ? "Cancel Approval Request" : "Submit Deal for Approval")
             };

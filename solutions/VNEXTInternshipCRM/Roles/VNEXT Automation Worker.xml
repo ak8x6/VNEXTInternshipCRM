@@ -1,0 +1,51 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Role id="{66eff44e-90f1-f111-a5ed-002248db522e}" name="VNEXT Automation Worker" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <IsCustomizable>1</IsCustomizable>
+  <IsAutoAssigned>0</IsAutoAssigned>
+  <RolePrivileges>
+    <RolePrivilege name="prvAppendActivity" level="Global" />
+    <RolePrivilege name="prvAppendToActivity" level="Global" />
+    <RolePrivilege name="prvAppendToTransactionCurrency" level="Global" />
+    <RolePrivilege name="prvAppendToUser" level="Global" />
+    <RolePrivilege name="prvAppendTovn_approvalrequest" level="Global" />
+    <RolePrivilege name="prvAppendTovn_opportunity" level="Global" />
+    <RolePrivilege name="prvAppendvn_approvalrequest" level="Global" />
+    <RolePrivilege name="prvAssignActivity" level="Global" />
+    <RolePrivilege name="prvCreateActivity" level="Global" />
+    <RolePrivilege name="prvCreateCallbackRegistration" level="Basic" />
+    <RolePrivilege name="prvCreateSharePointData" level="Global" />
+    <RolePrivilege name="prvDeleteCallbackRegistration" level="Basic" />
+    <RolePrivilege name="prvReadAccount" level="Global" />
+    <RolePrivilege name="prvReadActivity" level="Global" />
+    <RolePrivilege name="prvReadBusinessUnit" level="Global" />
+    <RolePrivilege name="prvReadCallbackRegistration" level="Basic" />
+    <RolePrivilege name="prvReadContact" level="Global" />
+    <RolePrivilege name="prvReadEnvironmentVariableDefinition" level="Global" />
+    <RolePrivilege name="prvReadmsdyn_flow_approval" level="Basic" />
+    <RolePrivilege name="prvReadmsdyn_flow_approvalrequest" level="Basic" />
+    <RolePrivilege name="prvReadmsdyn_flow_approvalresponse" level="Basic" />
+    <RolePrivilege name="prvReadmsdyn_flow_approvalstep" level="Basic" />
+    <RolePrivilege name="prvReadmsdyn_flow_basicapprovalmodel" level="Basic" />
+    <RolePrivilege name="prvReadOrganization" level="Global" />
+    <RolePrivilege name="prvReadPluginAssembly" level="Global" />
+    <RolePrivilege name="prvReadPluginType" level="Global" />
+    <RolePrivilege name="prvReadRole" level="Global" />
+    <RolePrivilege name="prvReadSdkMessage" level="Global" />
+    <RolePrivilege name="prvReadSdkMessageProcessingStep" level="Global" />
+    <RolePrivilege name="prvReadSdkMessageProcessingStepImage" level="Global" />
+    <RolePrivilege name="prvReadSharePointData" level="Global" />
+    <RolePrivilege name="prvReadSharePointDocument" level="Global" />
+    <RolePrivilege name="prvReadTransactionCurrency" level="Global" />
+    <RolePrivilege name="prvReadUser" level="Global" />
+    <RolePrivilege name="prvReadvn_approvalrequest" level="Global" />
+    <RolePrivilege name="prvReadvn_lead" level="Global" />
+    <RolePrivilege name="prvReadvn_opportunity" level="Global" />
+    <RolePrivilege name="prvReadvn_opportunityline" level="Global" />
+    <RolePrivilege name="prvReadvn_product" level="Global" />
+    <RolePrivilege name="prvReadWorkflow" level="Global" />
+    <RolePrivilege name="prvWriteActivity" level="Global" />
+    <RolePrivilege name="prvWriteCallbackRegistration" level="Basic" />
+    <RolePrivilege name="prvWriteSharePointData" level="Global" />
+    <RolePrivilege name="prvWritevn_approvalrequest" level="Global" />
+  </RolePrivileges>
+</Role>

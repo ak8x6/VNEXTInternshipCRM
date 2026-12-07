@@ -1,0 +1,294 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "vn_cr_office365_notify"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "title": "RecipientEmail",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Internal recipient email"
+                },
+                "text_1": {
+                  "title": "Subject",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Email subject"
+                },
+                "text_2": {
+                  "title": "Category",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Notification category"
+                },
+                "text_3": {
+                  "title": "MessageBody",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Plain-text message body"
+                },
+                "text_4": {
+                  "title": "RecordLink",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Optional HTTPS record link"
+                },
+                "text_5": {
+                  "title": "CorrelationId",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Business correlation ID"
+                },
+                "text_6": {
+                  "title": "SourceFlow",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Calling flow (WF01/WF02/WF04)"
+                },
+                "text_7": {
+                  "title": "RunReference",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Calling flow run ID"
+                }
+              },
+              "required": [
+                "text",
+                "text_1",
+                "text_2",
+                "text_3",
+                "text_4",
+                "text_5",
+                "text_6",
+                "text_7"
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "Compose_Normalized_Inputs": {
+          "runAfter": {},
+          "type": "Compose",
+          "inputs": {
+            "recipient": "@trim(coalesce(triggerBody()?['text'], ''))",
+            "subject": "@trim(coalesce(triggerBody()?['text_1'], 'CRM Notification'))",
+            "category": "@trim(coalesce(triggerBody()?['text_2'], 'General'))",
+            "safeBodyHtml": "@replace(replace(replace(replace(coalesce(triggerBody()?['text_3'], ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), decodeUriComponent('%0A'), '<br/>')",
+            "recordLink": "@trim(coalesce(triggerBody()?['text_4'], ''))",
+            "correlationId": "@trim(coalesce(triggerBody()?['text_5'], ''))",
+            "sourceFlow": "@trim(coalesce(triggerBody()?['text_6'], 'Unknown'))",
+            "runReference": "@trim(coalesce(triggerBody()?['text_7'], ''))",
+            "notifyRunId": "@workflow()['run']['name']",
+            "timestampUtc": "@utcNow()"
+          }
+        },
+        "Condition_Valid_Recipient": {
+          "runAfter": {
+            "Compose_Normalized_Inputs": [
+              "Succeeded"
+            ]
+          },
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "not": {
+                  "equals": [
+                    "@outputs('Compose_Normalized_Inputs')?['recipient']",
+                    ""
+                  ]
+                }
+              },
+              {
+                "contains": [
+                  "@outputs('Compose_Normalized_Inputs')?['recipient']",
+                  "@"
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "Scope_Send_Email": {
+              "runAfter": {},
+              "type": "Scope",
+              "actions": {
+                "Send_Internal_Email": {
+                  "runAfter": {},
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@outputs('Compose_Normalized_Inputs')?['recipient']",
+                      "emailMessage/Subject": "@concat('[VNEXT CRM - ', outputs('Compose_Normalized_Inputs')?['category'], '] ', outputs('Compose_Normalized_Inputs')?['subject'])",
+                      "emailMessage/Body": "@concat('<div style=\"font-family:Segoe UI,sans-serif;font-size:14px;color:#323130;\">','<p><strong>VNEXT CRM Notification (', outputs('Compose_Normalized_Inputs')?['category'], ')</strong></p>','<p>', outputs('Compose_Normalized_Inputs')?['safeBodyHtml'], '</p>',if(startsWith(toLower(outputs('Compose_Normalized_Inputs')?['recordLink']), 'https://'), concat('<p><strong>Record Link:</strong> ', replace(replace(outputs('Compose_Normalized_Inputs')?['recordLink'], '<', '&lt;'), '>', '&gt;'), '</p>'), ''),'<hr style=\"border:none;border-top:1px solid #edebe9;\"/>','<p style=\"font-size:12px;color:#605e5c;\">Source: ', outputs('Compose_Normalized_Inputs')?['sourceFlow'],' | Correlation: ', outputs('Compose_Normalized_Inputs')?['correlationId'],' | Caller Run: ', outputs('Compose_Normalized_Inputs')?['runReference'],' | Notify Run: ', outputs('Compose_Normalized_Inputs')?['notifyRunId'],' | UTC: ', outputs('Compose_Normalized_Inputs')?['timestampUtc'], '</p></div>')",
+                      "emailMessage/Importance": "Normal"
+                    },
+                    "authentication": "@parameters('$authentication')",
+                    "retryPolicy": {
+                      "type": "none"
+                    }
+                  }
+                }
+              }
+            },
+            "Respond_Sent": {
+              "runAfter": {
+                "Scope_Send_Email": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Response",
+              "kind": "PowerApp",
+              "inputs": {
+                "statusCode": 200,
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "delivered": {
+                      "title": "Delivered",
+                      "type": "boolean"
+                    },
+                    "deliverystatus": {
+                      "title": "DeliveryStatus",
+                      "type": "string"
+                    },
+                    "errorsummary": {
+                      "title": "ErrorSummary",
+                      "type": "string"
+                    },
+                    "notifyrunid": {
+                      "title": "NotifyRunId",
+                      "type": "string"
+                    }
+                  }
+                },
+                "body": {
+                  "delivered": true,
+                  "deliverystatus": "Sent",
+                  "errorsummary": "",
+                  "notifyrunid": "@outputs('Compose_Normalized_Inputs')?['notifyRunId']"
+                }
+              }
+            },
+            "Respond_Failed_Or_Uncertain": {
+              "runAfter": {
+                "Scope_Send_Email": [
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "type": "Response",
+              "kind": "PowerApp",
+              "inputs": {
+                "statusCode": 200,
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "delivered": {
+                      "title": "Delivered",
+                      "type": "boolean"
+                    },
+                    "deliverystatus": {
+                      "title": "DeliveryStatus",
+                      "type": "string"
+                    },
+                    "errorsummary": {
+                      "title": "ErrorSummary",
+                      "type": "string"
+                    },
+                    "notifyrunid": {
+                      "title": "NotifyRunId",
+                      "type": "string"
+                    }
+                  }
+                },
+                "body": {
+                  "delivered": false,
+                  "deliverystatus": "FailedOrUncertain",
+                  "errorsummary": "Internal notification send failed or remained uncertain. Inspect WF00-Notify run history before manual follow-up; no automatic resend executed.",
+                  "notifyrunid": "@outputs('Compose_Normalized_Inputs')?['notifyRunId']"
+                }
+              }
+            }
+          },
+          "else": {
+            "actions": {
+              "Respond_Invalid_Recipient": {
+                "runAfter": {},
+                "type": "Response",
+                "kind": "PowerApp",
+                "inputs": {
+                  "statusCode": 200,
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "delivered": {
+                        "title": "Delivered",
+                        "type": "boolean"
+                      },
+                      "deliverystatus": {
+                        "title": "DeliveryStatus",
+                        "type": "string"
+                      },
+                      "errorsummary": {
+                        "title": "ErrorSummary",
+                        "type": "string"
+                      },
+                      "notifyrunid": {
+                        "title": "NotifyRunId",
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "body": {
+                    "delivered": false,
+                    "deliverystatus": "InvalidRecipient",
+                    "errorsummary": "Recipient email address was blank or invalid.",
+                    "notifyrunid": "@outputs('Compose_Normalized_Inputs')?['notifyRunId']"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "outputs": {}
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

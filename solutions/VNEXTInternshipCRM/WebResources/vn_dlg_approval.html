@@ -8,7 +8,10 @@
     <style>
         :root {
             --primary: #0078d4;
+            --primary-hover: #106ebe;
             --danger: #d13438;
+            --danger-hover: #a80000;
+            --success: #107c41;
             --bg: #faf9f8;
             --card-bg: #ffffff;
             --text-main: #323130;
@@ -22,136 +25,251 @@
             --info-border: #c7e0f4;
             --info-text: #004578;
             --success-bg: #dff6dd;
-            --success-text: #107c41;
+            --success-border: #a7e3a5;
+            --error-bg: #fde7e9;
+            --error-border: #f1707b;
+            --error-text: #a80000;
             --disabled-bg: #f3f2f1;
             --disabled-text: #a19f9d;
-            --error: #a80000;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif; }
         body { background-color: var(--bg); color: var(--text-main); font-size: 14px; line-height: 1.4; padding: 16px; display: flex; flex-direction: column; min-height: 100vh; }
-        .dialog-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; }
+        .dialog-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 12px; }
         .header-title { font-size: 18px; font-weight: 600; color: var(--text-main); }
         .context-badge { font-size: 11px; background: var(--info-bg); color: var(--info-text); padding: 3px 8px; border-radius: 12px; border: 1px solid var(--info-border); font-family: Consolas, monospace; }
-        .mode-nav { display: flex; gap: 4px; background: #edebe9; padding: 3px; border-radius: 4px; margin-bottom: 16px; }
+        .mode-nav { display: flex; gap: 4px; background: #edebe9; padding: 3px; border-radius: 4px; margin-bottom: 14px; }
         .mode-tab { flex: 1; text-align: center; padding: 7px 12px; font-size: 13px; font-weight: 600; color: var(--text-secondary); border-radius: 3px; cursor: pointer; border: none; background: transparent; }
         .mode-tab:hover { color: var(--text-main); background: rgba(255, 255, 255, 0.5); }
         .mode-tab.active { background: var(--card-bg); color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
         .mode-tab.active.tab-cancel { color: var(--danger); }
-        .dialog-body { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+        .dialog-body { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+        .summary-bar { background: var(--card-bg); border: 1px solid var(--border); border-radius: 4px; padding: 10px 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 12px; }
+        .summary-bar strong { color: var(--text-main); }
         .section-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 4px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-        .section-title { font-size: 14px; font-weight: 600; margin-bottom: 12px; color: var(--text-main); }
-        .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+        .section-title { font-size: 14px; font-weight: 600; margin-bottom: 10px; color: var(--text-main); }
+        .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
         .form-group:last-child { margin-bottom: 0; }
-        label { font-weight: 600; font-size: 13px; color: var(--text-main); }
-        textarea { padding: 7px 10px; border: 1px solid var(--border-hover); border-radius: 2px; font-size: 13px; color: var(--text-main); background: var(--disabled-bg); width: 100%; resize: vertical; min-height: 74px; }
+        label { font-weight: 600; font-size: 12px; color: var(--text-secondary); text-transform: uppercase; }
         .threshold-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
         .threshold-card { background: #f8fbfd; border: 1px solid #c7e0f4; border-radius: 4px; padding: 10px 12px; }
         .threshold-label { font-size: 11px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; }
         .threshold-value { font-size: 15px; font-weight: 600; color: var(--text-main); margin: 2px 0; }
-        .threshold-status { font-size: 11px; font-weight: 600; display: inline-block; padding: 2px 6px; border-radius: 2px; }
-        .status-triggered { background: var(--warning-bg); color: var(--warning-text); border: 1px solid var(--warning-border); }
-        .status-normal { background: var(--success-bg); color: var(--success-text); }
-        .guid-display-box { display: flex; align-items: center; gap: 8px; background: #f3f2f1; padding: 6px 10px; border-radius: 3px; border: 1px solid var(--border); font-family: Consolas, monospace; font-size: 12px; }
+        .status-pill { font-size: 11px; font-weight: 600; display: inline-block; padding: 2px 7px; border-radius: 3px; }
+        .pill-triggered { background: var(--warning-bg); color: var(--warning-text); border: 1px solid var(--warning-border); }
+        .pill-normal { background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); }
+        .pill-pending { background: var(--info-bg); color: var(--info-text); border: 1px solid var(--info-border); }
+        .pill-approved { background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); }
+        .pill-rejected { background: var(--error-bg); color: var(--error-text); border: 1px solid var(--error-border); }
+        .pill-muted { background: #f3f2f1; color: var(--text-secondary); border: 1px solid var(--border-hover); }
+        .kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; font-size: 12px; background: #faf9f8; border: 1px solid var(--border); border-radius: 4px; padding: 10px 12px; }
+        .kv-item { display: flex; flex-direction: column; gap: 2px; }
+        .kv-key { font-size: 11px; color: var(--text-secondary); font-weight: 600; }
+        .kv-val { font-size: 12px; color: var(--text-main); font-weight: 500; word-break: break-word; }
+        .mono { font-family: Consolas, monospace; font-size: 12px; }
+        .guid-display-box { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #f3f2f1; padding: 7px 10px; border-radius: 3px; border: 1px solid var(--border); font-family: Consolas, monospace; font-size: 12px; }
         .role-notice { background: #fdf3f2; border: 1px solid #fed9cc; border-radius: 4px; padding: 10px; font-size: 12px; color: #a80000; margin-bottom: 12px; }
         .hint { font-size: 12px; color: var(--text-secondary); }
-        .milestone-banner { background-color: var(--warning-bg); border: 1px solid var(--warning-border); border-radius: 4px; padding: 12px; color: var(--warning-text); font-size: 13px; }
-        .milestone-banner strong { display: block; margin-bottom: 3px; font-weight: 600; }
-        .dialog-footer { border-top: 1px solid var(--border); padding-top: 14px; display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+        .banner { border-radius: 4px; padding: 11px 12px; font-size: 13px; display: none; }
+        .banner.show { display: block; }
+        .banner-info { background: var(--info-bg); border: 1px solid var(--info-border); color: var(--info-text); }
+        .banner-warn { background: var(--warning-bg); border: 1px solid var(--warning-border); color: var(--warning-text); }
+        .banner-error { background: var(--error-bg); border: 1px solid var(--error-border); color: var(--error-text); }
+        .banner-success { background: var(--success-bg); border: 1px solid var(--success-border); color: var(--success); }
+        .result-kv { margin-top: 8px; font-family: Consolas, monospace; font-size: 12px; white-space: pre-line; line-height: 1.55; }
+        .banner-actions { margin-top: 8px; display: flex; gap: 8px; }
+        .dialog-footer { border-top: 1px solid var(--border); padding-top: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; }
+        .footer-right { display: flex; gap: 10px; }
         .btn { padding: 8px 18px; font-size: 13px; font-weight: 600; border-radius: 2px; cursor: pointer; border: 1px solid transparent; }
+        .btn-sm { padding: 5px 12px; font-size: 12px; }
         .btn-primary { background-color: var(--primary); color: #ffffff; border-color: var(--primary); }
+        .btn-primary:hover:not(:disabled) { background-color: var(--primary-hover); }
         .btn-danger { background-color: var(--danger); color: #ffffff; border-color: var(--danger); }
+        .btn-danger:hover:not(:disabled) { background-color: var(--danger-hover); }
         .btn:disabled { background-color: var(--disabled-bg); color: var(--disabled-text); border-color: var(--border); cursor: not-allowed; opacity: 0.85; }
         .btn-secondary { background-color: #ffffff; color: var(--text-main); border-color: var(--border-hover); }
-        .btn-secondary:hover { background-color: #f3f2f1; }
+        .btn-secondary:hover:not(:disabled) { background-color: #f3f2f1; }
     </style>
 </head>
 <body>
     <div class="dialog-header">
-        <div class="header-title">Deal Approval Action</div>
+        <div class="header-title">Deal Approval Action (EXT13)</div>
         <div id="recordContextBadge" class="context-badge" style="display: none;">
             Opp: <span id="oppIdDisplay"></span>
         </div>
     </div>
 
     <div class="mode-nav" role="tablist">
-        <button type="button" class="mode-tab active" id="tabSubmit" onclick="switchMode('Submit')">Submit Approval</button>
-        <button type="button" class="mode-tab tab-cancel" id="tabCancel" onclick="switchMode('Cancel')">Cancel Approval</button>
+        <button type="button" class="mode-tab active" id="tabSubmit" role="tab" onclick="switchMode('Submit')">Submit Approval</button>
+        <button type="button" class="mode-tab tab-cancel" id="tabCancel" role="tab" onclick="switchMode('Cancel')">Cancel Approval</button>
     </div>
 
     <div class="dialog-body">
+        <div class="summary-bar" id="oppSummaryBar">
+            <span>Deal: <strong id="sumOppName">Loading...</strong></span>
+            <span>Stage: <strong id="sumStage">--</strong></span>
+            <span>Owner: <strong id="sumOwner">--</strong></span>
+        </div>
+
+        <div id="stateBanner" class="banner banner-info" role="status"></div>
+        <div id="errorBanner" class="banner banner-error" role="alert"></div>
+        <div id="outcomeBanner" class="banner banner-info" role="status"></div>
+
+        <!-- CURRENT APPROVAL SNAPSHOT -->
+        <div class="section-card" id="currentApprovalCard">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+                <div class="section-title" style="margin-bottom: 0;">Current Approval State</div>
+                <span id="currentStatusPill" class="status-pill pill-muted">Loading...</span>
+            </div>
+            <div class="kv-grid" id="approvalDetailGrid">
+                <div class="kv-item">
+                    <span class="kv-key">Request ID</span>
+                    <span class="kv-val mono" id="detReqId">None</span>
+                </div>
+                <div class="kv-item">
+                    <span class="kv-key">Server-Resolved Approver (R-01)</span>
+                    <span class="kv-val" id="detApprover">--</span>
+                </div>
+                <div class="kv-item">
+                    <span class="kv-key">Submitted On (UTC)</span>
+                    <span class="kv-val" id="detSubmittedOn">--</span>
+                </div>
+                <div class="kv-item">
+                    <span class="kv-key">Verified Responder &amp; Time (UTC)</span>
+                    <span class="kv-val" id="detResponder">--</span>
+                </div>
+                <div class="kv-item" style="grid-column: 1 / -1;">
+                    <span class="kv-key">Decision Comments</span>
+                    <span class="kv-val" id="detComments">--</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 1: SUBMIT -->
         <div id="panelSubmit" class="section-card">
-            <div class="section-title">Submit Deal for Approval (EXT13 §7.4 — Milestone 5)</div>
-            <div class="hint" style="margin-bottom: 12px;">
-                Required when Deal Total &ge; 50,000 or Max Discount &gt; 10%. Approver is resolved server-side from the saved Opportunity owner's native Manager (systemuser.parentsystemuserid) at Submit (R-01).
+            <div class="section-title">Submit Deal for Manager Approval (EXT13 §7.4)</div>
+            <div class="hint" style="margin-bottom: 10px;">
+                Required when Deal Total &ge; configured amount threshold or Max Discount &gt; configured discount threshold in <strong>Propose</strong> or <strong>Close</strong> stage.
+                The server automatically resolves the deal owner's native Manager (<code>systemuser.parentsystemuserid</code>) at Submit (<strong>R-01</strong>); no manual approver selection is allowed.
             </div>
 
             <div class="threshold-grid">
                 <div class="threshold-card">
-                    <div class="threshold-label" id="lblTotalThreshold">Deal Total (Threshold: &ge; 50,000)</div>
+                    <div class="threshold-label" id="lblTotalThreshold">Deal Total</div>
                     <div class="threshold-value" id="valTotal">--</div>
-                    <span class="threshold-status status-normal" id="statusTotal">Loading...</span>
+                    <span class="status-pill pill-normal" id="statusTotal">Loading...</span>
                 </div>
                 <div class="threshold-card">
-                    <div class="threshold-label">Max Discount (Threshold: &gt; 10%)</div>
+                    <div class="threshold-label" id="lblDiscountThreshold">Max Discount</div>
                     <div class="threshold-value" id="valDiscount">--</div>
-                    <span class="threshold-status status-normal" id="statusDiscount">Loading...</span>
+                    <span class="status-pill pill-normal" id="statusDiscount">Loading...</span>
                 </div>
             </div>
 
-            <div class="form-group">
-                <label for="submitComments">Submission Notes (Locked until M5)</label>
-                <textarea id="submitComments" disabled="disabled" placeholder="Enabled in Milestone 5 once EXT13 (vn_ManageDealApproval) and WF04 are deployed."></textarea>
+            <div class="hint" id="submitEligibilityHint">
+                Submitting creates a <strong>Pending</strong> Approval Request and triggers the Manager Approval workflow (WF04). Human Manager approval is still required before closing as Won.
             </div>
         </div>
 
+        <!-- TAB 2: CANCEL -->
         <div id="panelCancel" class="section-card" style="display: none;">
-            <div class="section-title" style="color: var(--danger);">Cancel Approval Request (EXT13 §7.4 — Milestone 5)</div>
+            <div class="section-title" style="color: var(--danger);">Cancel Current Pending Approval (EXT13 §7.4)</div>
             <div class="role-notice">
-                <strong>Role Requirement:</strong> Cancellation is restricted to Sales Administrators only on a current Pending approval request.
+                <strong>Sales Administrator Only:</strong> Only a <strong>Sales Administrator</strong> may cancel a current <strong>Pending</strong> Approval Request. Approved, Rejected (R-02), Superseded, and Cancelled history is immutable and cannot be cancelled.
             </div>
             <div class="form-group">
-                <label>Current Approval Request ID (GUID)</label>
+                <label>Current Linked Approval Request GUID</label>
                 <div class="guid-display-box">
                     <span id="pendingApprovalGuidDisplay">No approval request linked</span>
+                    <span id="cancelStatusBadge" class="status-pill pill-muted">None</span>
                 </div>
-                <span class="hint" id="approvalStatusHint">Protected vn_currentapproval pointer governed by M3/M5 server logic.</span>
+                <span class="hint" id="cancelEligibilityHint">
+                    Cancelling marks the current Pending Request as Cancelled and clears Opportunity.vn_currentapproval atomically so an eligible new Submit can later issue a fresh GUID.
+                </span>
             </div>
-        </div>
-
-        <div class="milestone-banner" role="note">
-            <strong>Milestone 3 / Milestone 5 Scope Boundary</strong>
-            <p>
-                Milestone 3 enforces the BR20 approval threshold gate on Close as Won ([CRM012]), protects Opportunity.vn_currentapproval, and atomically invalidates prior approvals on every real Line Add/Remove (BR19 / R-02).
-                Approval submission, genuine Manager approval decisions, and Sales Administrator cancellation require <strong>Milestone 5</strong>: Custom API <code>EXT13 (vn_ManageDealApproval)</code> and Power Automate workflow <code>WF04</code>.
-            </p>
         </div>
     </div>
 
     <div class="dialog-footer">
-        <button type="button" class="btn btn-secondary" onclick="closeDialog()">Close</button>
-        <button type="button" class="btn btn-primary" id="btnCommit" disabled="disabled" title="Locked until Milestone 5: Requires EXT13 (vn_ManageDealApproval) and WF04">Submit for Approval (M5)</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnRefresh" onclick="refreshRecordState()">Refresh Record</button>
+        <div class="footer-right">
+            <button type="button" class="btn btn-secondary" onclick="closeDialog()">Close</button>
+            <button type="button" class="btn btn-primary" id="btnCommit" disabled="disabled" onclick="executeApprovalCommand()">Submit for Approval</button>
+        </div>
     </div>
 
     <script>
-        var currentContext = {
+        "use strict";
+
+        var STAGE_LABELS = {
+            100000000: "Qualify",
+            100000001: "Develop",
+            100000002: "Propose",
+            100000003: "Close"
+        };
+
+        var RESULT_META = {
+            100000000: { label: "Pending", pill: "pill-pending" },
+            100000001: { label: "Approved", pill: "pill-approved" },
+            100000002: { label: "Rejected", pill: "pill-rejected" },
+            100000003: { label: "Superseded", pill: "pill-muted" },
+            100000005: { label: "Cancelled", pill: "pill-muted" }
+        };
+
+        var state = {
             opportunityId: "",
+            rowVersion: "",
             operationMode: "Submit",
-            currentApprovalId: "",
-            total: 0,
-            maxDiscount: 0,
-            currencyCode: ""
+            currencyCode: "",
+            amountThreshold: 50000,
+            discountThreshold: 10,
+            isLoading: false,
+            isSubmitting: false,
+            opp: null,
+            approval: null
         };
 
         window.addEventListener("DOMContentLoaded", function () {
             parseQueryParams();
-            applyContextToUI();
-            if (currentContext.opportunityId) {
-                loadOpportunityDetails(currentContext.opportunityId);
+            applyHeaderContext();
+            switchMode(state.operationMode);
+            if (state.opportunityId) {
+                loadInitialData();
+            } else {
+                showError("Opportunity ID is missing. Close this dialog and launch it from a saved Opportunity.", false);
             }
         });
 
         function cleanGuid(raw) {
             return raw ? String(raw).replace(/[{}]/g, "").trim().toLowerCase() : "";
+        }
+
+        function normalizeEtag(etag) {
+            if (!etag) return "";
+            var str = String(etag).trim();
+            var match = str.match(/^W\/"'?([^"']+)'?"$/i);
+            if (match && match[1]) return match[1].trim();
+            return str.replace(/^W\/"?'?/i, "").replace(/'?"?$/, "").trim();
+        }
+
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return "";
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function formatUtcTimestamp(iso) {
+            if (!iso) return "--";
+            try {
+                var d = new Date(iso);
+                if (isNaN(d.getTime())) return String(iso);
+                return d.toISOString().replace("T", " ").substring(0, 19) + " UTC";
+            } catch (e) {
+                return String(iso);
+            }
         }
 
         function parseQueryParams() {
@@ -160,51 +278,21 @@
                 var dataParam = params.get("data");
                 if (dataParam) {
                     var dataObj = JSON.parse(dataParam);
-                    if (dataObj.opportunityId) currentContext.opportunityId = cleanGuid(dataObj.opportunityId);
-                    if (dataObj.operationMode === "Cancel") currentContext.operationMode = "Cancel";
-                    if (dataObj.currentApprovalId) currentContext.currentApprovalId = cleanGuid(dataObj.currentApprovalId);
-                    if (dataObj.currencyCode) currentContext.currencyCode = dataObj.currencyCode;
+                    if (dataObj.opportunityId) state.opportunityId = cleanGuid(dataObj.opportunityId);
+                    if (dataObj.rowVersion) state.rowVersion = normalizeEtag(dataObj.rowVersion);
+                    if (dataObj.operationMode === "Cancel") state.operationMode = "Cancel";
+                    if (dataObj.currencyCode) state.currencyCode = dataObj.currencyCode;
                 }
             } catch (e) {
                 console.warn("Could not parse navigation parameters:", e);
             }
         }
 
-        function applyContextToUI() {
-            if (currentContext.opportunityId) {
-                document.getElementById("oppIdDisplay").textContent = currentContext.opportunityId.substring(0, 8) + "...";
+        function applyHeaderContext() {
+            if (state.opportunityId) {
+                document.getElementById("oppIdDisplay").textContent = state.opportunityId.substring(0, 8) + "...";
                 document.getElementById("recordContextBadge").style.display = "inline-block";
             }
-            switchMode(currentContext.operationMode);
-        }
-
-        function switchMode(mode) {
-            currentContext.operationMode = (mode === "Cancel") ? "Cancel" : "Submit";
-            document.getElementById("tabSubmit").classList.toggle("active", currentContext.operationMode === "Submit");
-            document.getElementById("tabCancel").classList.toggle("active", currentContext.operationMode === "Cancel");
-            document.getElementById("panelSubmit").style.display = (currentContext.operationMode === "Submit") ? "block" : "none";
-            document.getElementById("panelCancel").style.display = (currentContext.operationMode === "Cancel") ? "block" : "none";
-
-            var btnCommit = document.getElementById("btnCommit");
-            btnCommit.disabled = true;
-            if (currentContext.operationMode === "Submit") {
-                btnCommit.textContent = "Submit for Approval (M5)";
-                btnCommit.className = "btn btn-primary";
-            } else {
-                btnCommit.textContent = "Cancel Approval (M5)";
-                btnCommit.className = "btn btn-danger";
-            }
-        }
-
-        function getApprovalStatusText(code) {
-            var map = {
-                100000000: "Pending",
-                100000001: "Approved",
-                100000002: "Rejected",
-                100000003: "Superseded",
-                100000005: "Cancelled"
-            };
-            return map[code] || ("Status " + code);
         }
 
         function getClientUrl() {
@@ -220,81 +308,444 @@
             return "";
         }
 
-        function fetchOData(relativeEndpoint) {
+        function fetchOData(relativeEndpoint, includeFormatted) {
             var url = getClientUrl() + "/api/data/v9.2/" + relativeEndpoint.replace(/^\//, "");
+            var headers = {
+                "Accept": "application/json",
+                "OData-MaxVersion": "4.0",
+                "OData-Version": "4.0",
+                "Cache-Control": "no-cache",
+                "Pragma": "no-cache"
+            };
+            if (includeFormatted) {
+                headers["Prefer"] = 'odata.include-annotations="OData.Community.Display.V1.FormattedValue"';
+            }
             return fetch(url, {
                 method: "GET",
                 cache: "no-store",
-                headers: {
-                    "Accept": "application/json",
-                    "OData-MaxVersion": "4.0",
-                    "OData-Version": "4.0",
-                    "Cache-Control": "no-cache",
-                    "Pragma": "no-cache"
-                }
+                headers: headers
             }).then(function (res) {
-                if (!res.ok) throw new Error("HTTP " + res.status);
+                if (!res.ok) {
+                    return res.text().then(function (txt) {
+                        throw new Error(extractErrorMessage(txt, "HTTP " + res.status));
+                    });
+                }
                 return res.json();
             });
         }
 
-        function loadOpportunityDetails(oppId) {
-            var query = "vn_opportunities(" + oppId + ")?$select=vn_stage,vn_total,vn_maxdiscount,_vn_currentapproval_value&$expand=transactioncurrencyid($select=isocurrencycode)";
-            fetchOData(query).then(
-                function (opp) {
-                    currentContext.total = Number(opp.vn_total || 0);
-                    currentContext.maxDiscount = Number(opp.vn_maxdiscount || 0);
-                    if (opp.transactioncurrencyid && opp.transactioncurrencyid.isocurrencycode) {
-                        currentContext.currencyCode = opp.transactioncurrencyid.isocurrencycode;
+        function postODataAction(relativeEndpoint, payload) {
+            var url = getClientUrl() + "/api/data/v9.2/" + relativeEndpoint.replace(/^\//, "");
+            return fetch(url, {
+                method: "POST",
+                cache: "no-store",
+                headers: {
+                    "Accept": "application/json",
+                    "Content-Type": "application/json; charset=utf-8",
+                    "OData-MaxVersion": "4.0",
+                    "OData-Version": "4.0"
+                },
+                body: JSON.stringify(payload)
+            }).then(function (res) {
+                return res.text().then(function (txt) {
+                    var parsed = null;
+                    try { parsed = txt ? JSON.parse(txt) : null; } catch (e) { parsed = null; }
+                    if (!res.ok) {
+                        throw new Error(extractErrorMessage(txt, "HTTP " + res.status));
                     }
-                    updateThresholdDisplay(currentContext.total, currentContext.maxDiscount);
+                    return parsed || {};
+                });
+            });
+        }
 
-                    var linkedId = currentContext.currentApprovalId || cleanGuid(opp._vn_currentapproval_value);
-                    if (linkedId) {
-                        loadApprovalRequestDetails(linkedId);
-                    } else {
-                        document.getElementById("pendingApprovalGuidDisplay").textContent = "No approval request linked";
-                    }
+        function extractErrorMessage(rawText, fallback) {
+            if (!rawText) return fallback;
+            try {
+                var obj = JSON.parse(rawText);
+                if (obj && obj.error && obj.error.message) {
+                    return obj.error.message;
+                }
+            } catch (e) {
+                // plain text fallback
+            }
+            return rawText.length > 400 ? rawText.substring(0, 400) : rawText;
+        }
+
+        function clearBanners() {
+            hideBanner("errorBanner");
+            hideBanner("outcomeBanner");
+        }
+
+        function hideBanner(id) {
+            var el = document.getElementById(id);
+            el.className = "banner";
+            el.innerHTML = "";
+        }
+
+        function showError(message, showRefreshButton) {
+            var el = document.getElementById("errorBanner");
+            var html = "<strong>Action Denied / Error:</strong> " + escapeHtml(message);
+            if (showRefreshButton) {
+                html += '<div class="banner-actions">' +
+                    '<button type="button" class="btn btn-secondary btn-sm" onclick="refreshRecordState()">Refresh Record Version</button>' +
+                    "</div>";
+            }
+            el.innerHTML = html;
+            el.className = "banner banner-error show";
+        }
+
+        function showOutcome(kind, title, detailLines) {
+            var el = document.getElementById("outcomeBanner");
+            var cls = kind === "warn" ? "banner-warn" : (kind === "success" ? "banner-success" : "banner-info");
+            el.innerHTML = "<strong>" + escapeHtml(title) + "</strong>" +
+                '<div class="result-kv">' + escapeHtml(detailLines.join("\n")) + "</div>";
+            el.className = "banner " + cls + " show";
+        }
+
+        function showStateNotice(kind, htmlContent) {
+            var el = document.getElementById("stateBanner");
+            if (!htmlContent) {
+                el.className = "banner";
+                el.innerHTML = "";
+                return;
+            }
+            var cls = kind === "warn" ? "banner-warn" : (kind === "success" ? "banner-success" : "banner-info");
+            el.innerHTML = htmlContent;
+            el.className = "banner " + cls + " show";
+        }
+
+        function switchMode(mode) {
+            state.operationMode = (mode === "Cancel") ? "Cancel" : "Submit";
+            document.getElementById("tabSubmit").classList.toggle("active", state.operationMode === "Submit");
+            document.getElementById("tabCancel").classList.toggle("active", state.operationMode === "Cancel");
+            document.getElementById("panelSubmit").style.display = (state.operationMode === "Submit") ? "block" : "none";
+            document.getElementById("panelCancel").style.display = (state.operationMode === "Cancel") ? "block" : "none";
+            updateCommitButtonState();
+        }
+
+        function loadInitialData() {
+            state.isLoading = true;
+            updateCommitButtonState();
+            Promise.all([
+                loadPolicyThresholds(),
+                loadOpportunityAndApproval()
+            ]).then(
+                function () {
+                    state.isLoading = false;
+                    renderAll();
                 },
                 function (err) {
-                    console.warn("Error loading opportunity details:", err);
+                    state.isLoading = false;
+                    showError(err && err.message ? err.message : "Failed to load Opportunity details.", true);
+                    updateCommitButtonState();
                 }
             );
         }
 
-        function loadApprovalRequestDetails(approvalId) {
-            fetchOData("vn_approvalrequests(" + approvalId + ")?$select=vn_approvalrequestid,vn_result").then(
-                function (appr) {
-                    document.getElementById("pendingApprovalGuidDisplay").textContent = approvalId + " (" + getApprovalStatusText(appr.vn_result) + ")";
+        function refreshRecordState() {
+            clearBanners();
+            state.isLoading = true;
+            updateCommitButtonState();
+            loadOpportunityAndApproval().then(
+                function () {
+                    state.isLoading = false;
+                    renderAll();
+                },
+                function (err) {
+                    state.isLoading = false;
+                    showError(err && err.message ? err.message : "Failed to refresh Opportunity state.", true);
+                    updateCommitButtonState();
+                }
+            );
+        }
+
+        function loadPolicyThresholds() {
+            var query = "environmentvariabledefinitions?$filter=schemaname eq 'vn_ApprovalAmount' or schemaname eq 'vn_ApprovalDiscount'&$select=schemaname,defaultvalue&$expand=environmentvariabledefinition_environmentvariablevalue($select=value)";
+            return fetchOData(query, false).then(
+                function (res) {
+                    var list = (res && res.value) ? res.value : [];
+                    list.forEach(function (item) {
+                        var overrideVal = (item.environmentvariabledefinition_environmentvariablevalue && item.environmentvariabledefinition_environmentvariablevalue.length > 0)
+                            ? item.environmentvariabledefinition_environmentvariablevalue[0].value
+                            : null;
+                        var raw = (overrideVal !== null && overrideVal !== undefined && String(overrideVal).trim() !== "")
+                            ? overrideVal
+                            : item.defaultvalue;
+                        var num = Number(raw);
+                        if (!isNaN(num)) {
+                            if (item.schemaname === "vn_ApprovalAmount") state.amountThreshold = num;
+                            if (item.schemaname === "vn_ApprovalDiscount") state.discountThreshold = num;
+                        }
+                    });
                 },
                 function () {
-                    document.getElementById("pendingApprovalGuidDisplay").textContent = approvalId;
+                    // Preserve standard defaults if metadata read is unavailable
                 }
             );
         }
 
-        function updateThresholdDisplay(total, discount) {
-            var currPrefix = currentContext.currencyCode ? (currentContext.currencyCode + " ") : "";
-            document.getElementById("lblTotalThreshold").textContent = "Deal Total (Threshold: >= " + currPrefix + "50,000)";
-            document.getElementById("valTotal").textContent = currPrefix + Number(total).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            document.getElementById("valDiscount").textContent = Number(discount).toFixed(2) + "%";
+        function loadOpportunityAndApproval() {
+            var oppQuery = "vn_opportunities(" + state.opportunityId + ")" +
+                "?$select=vn_name,statecode,statuscode,vn_stage,vn_total,vn_maxdiscount,_vn_currentapproval_value,_ownerid_value,versionnumber" +
+                "&$expand=transactioncurrencyid($select=isocurrencycode)";
+
+            return fetchOData(oppQuery, true).then(function (opp) {
+                state.opp = opp;
+                var freshEtag = normalizeEtag(opp["@odata.etag"]);
+                if (freshEtag) {
+                    state.rowVersion = freshEtag;
+                } else if (opp.versionnumber !== undefined && opp.versionnumber !== null) {
+                    state.rowVersion = String(opp.versionnumber);
+                }
+
+                if (opp.transactioncurrencyid && opp.transactioncurrencyid.isocurrencycode) {
+                    state.currencyCode = opp.transactioncurrencyid.isocurrencycode;
+                }
+
+                var currentApprovalId = cleanGuid(opp._vn_currentapproval_value);
+                if (!currentApprovalId) {
+                    state.approval = null;
+                    return;
+                }
+
+                var reqQuery = "vn_approvalrequests(" + currentApprovalId + ")" +
+                    "?$select=vn_approvalrequestid,vn_name,vn_result,vn_submittedon,vn_respondedon,vn_responsecomments,vn_total,vn_maxdiscount,_vn_approver_value,_vn_responder_value";
+
+                return fetchOData(reqQuery, true).then(
+                    function (req) {
+                        state.approval = req;
+                    },
+                    function () {
+                        state.approval = {
+                            vn_approvalrequestid: currentApprovalId,
+                            vn_result: null,
+                            _readFailed: true
+                        };
+                    }
+                );
+            });
+        }
+
+        function renderAll() {
+            if (!state.opp) {
+                updateCommitButtonState();
+                return;
+            }
+
+            var opp = state.opp;
+            var stageVal = opp.vn_stage;
+            var stageText = STAGE_LABELS[stageVal] || ("Stage " + stageVal);
+            var ownerName = opp["_ownerid_value@OData.Community.Display.V1.FormattedValue"] || cleanGuid(opp._ownerid_value) || "--";
+            var isOpen = (opp.statecode === 0 && opp.statuscode === 100000000);
+
+            document.getElementById("sumOppName").textContent = opp.vn_name || "--";
+            document.getElementById("sumStage").textContent = isOpen ? stageText : (stageText + " (Closed)");
+            document.getElementById("sumOwner").textContent = ownerName;
+
+            var total = Number(opp.vn_total || 0);
+            var discount = Number(opp.vn_maxdiscount || 0);
+            var currPrefix = state.currencyCode ? (state.currencyCode + " ") : "";
+
+            document.getElementById("lblTotalThreshold").textContent =
+                "Deal Total (Threshold: >= " + currPrefix + Number(state.amountThreshold).toLocaleString("en-US") + ")";
+            document.getElementById("lblDiscountThreshold").textContent =
+                "Max Discount (Threshold: > " + Number(state.discountThreshold).toFixed(2) + "%)";
+            document.getElementById("valTotal").textContent =
+                currPrefix + total.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById("valDiscount").textContent = discount.toFixed(2) + "%";
+
+            var totalTriggered = total >= state.amountThreshold;
+            var discountTriggered = discount > state.discountThreshold;
 
             var statusTotal = document.getElementById("statusTotal");
+            statusTotal.textContent = totalTriggered ? "Threshold Triggered" : "Below Threshold";
+            statusTotal.className = "status-pill " + (totalTriggered ? "pill-triggered" : "pill-normal");
+
             var statusDisc = document.getElementById("statusDiscount");
-            if (total >= 50000) {
-                statusTotal.textContent = "Threshold Triggered";
-                statusTotal.className = "threshold-status status-triggered";
-            } else {
-                statusTotal.textContent = "Below Threshold";
-                statusTotal.className = "threshold-status status-normal";
+            statusDisc.textContent = discountTriggered ? "Threshold Triggered" : "Below Threshold";
+            statusDisc.className = "status-pill " + (discountTriggered ? "pill-triggered" : "pill-normal");
+
+            renderCurrentApprovalDetails(isOpen, stageVal, totalTriggered || discountTriggered);
+            updateCommitButtonState();
+        }
+
+        function renderCurrentApprovalDetails(isOpen, stageVal, requiresApproval) {
+            var appr = state.approval;
+            var pill = document.getElementById("currentStatusPill");
+            var cancelBadge = document.getElementById("cancelStatusBadge");
+            var guidBox = document.getElementById("pendingApprovalGuidDisplay");
+
+            if (!appr) {
+                pill.textContent = "No Current Request";
+                pill.className = "status-pill pill-muted";
+                cancelBadge.textContent = "None";
+                cancelBadge.className = "status-pill pill-muted";
+                guidBox.textContent = "No approval request linked";
+                document.getElementById("detReqId").textContent = "None";
+                document.getElementById("detApprover").textContent = "Resolved from saved deal owner's native Manager at Submit (R-01)";
+                document.getElementById("detSubmittedOn").textContent = "--";
+                document.getElementById("detResponder").textContent = "--";
+                document.getElementById("detComments").textContent = "--";
+
+                if (!isOpen) {
+                    showStateNotice("info", "<strong>Closed Opportunity:</strong> Commercial and approval history on closed Opportunities is read-only.");
+                } else if (stageVal !== 100000002 && stageVal !== 100000003) {
+                    showStateNotice("info", "<strong>Stage Requirement:</strong> Approval submission is only allowed when the Open Opportunity is in <strong>Propose</strong> or <strong>Close</strong> stage.");
+                } else if (!requiresApproval) {
+                    showStateNotice("info", "<strong>No Approval Required (CRM022):</strong> This deal is below both approval thresholds and can close without a Manager Approval Request.");
+                } else {
+                    showStateNotice("warn", "<strong>Approval Required (BR20):</strong> This deal meets the approval threshold. Submit for Manager approval to unlock Close as Won once genuinely approved.");
+                }
+                return;
             }
-            if (discount > 10) {
-                statusDisc.textContent = "Threshold Triggered";
-                statusDisc.className = "threshold-status status-triggered";
+
+            var reqId = cleanGuid(appr.vn_approvalrequestid);
+            var resCode = appr.vn_result;
+            var meta = RESULT_META[resCode] || { label: appr._readFailed ? "Linked (Inspecting)" : ("Status " + resCode), pill: "pill-muted" };
+            var approverName = appr["_vn_approver_value@OData.Community.Display.V1.FormattedValue"] || cleanGuid(appr._vn_approver_value) || "--";
+            var responderName = appr["_vn_responder_value@OData.Community.Display.V1.FormattedValue"] || cleanGuid(appr._vn_responder_value) || "";
+            var responderText = responderName ? (responderName + " @ " + formatUtcTimestamp(appr.vn_respondedon)) : "--";
+
+            pill.textContent = meta.label;
+            pill.className = "status-pill " + meta.pill;
+            cancelBadge.textContent = meta.label;
+            cancelBadge.className = "status-pill " + meta.pill;
+            guidBox.textContent = reqId || "No approval request linked";
+
+            document.getElementById("detReqId").textContent = reqId || "--";
+            document.getElementById("detApprover").textContent = approverName;
+            document.getElementById("detSubmittedOn").textContent = formatUtcTimestamp(appr.vn_submittedon);
+            document.getElementById("detResponder").textContent = responderText;
+            document.getElementById("detComments").textContent = appr.vn_responsecomments ? appr.vn_responsecomments : "--";
+
+            if (resCode === 100000000) {
+                showStateNotice("info",
+                    "<strong>Pending Manager Decision:</strong> Waiting for <strong>" + escapeHtml(approverName) +
+                    "</strong> to respond via Power Automate Approvals (WF04). If approval delivery is delayed or uncertain, the Request remains Pending and high-value Won stays blocked until a Sales Administrator cancels and a fresh Submit is issued.");
+            } else if (resCode === 100000001) {
+                showStateNotice("success",
+                    "<strong>Approved:</strong> Genuine Manager approval recorded by <strong>" + escapeHtml(responderName || approverName) +
+                    "</strong> for the current saved lines. Any subsequent Line Add/Remove (EXT12) will automatically supersede this approval.");
+            } else if (resCode === 100000002) {
+                showStateNotice("warn",
+                    "<strong>Rejected (Immutable — R-02):</strong> Unchanged resubmission is blocked by server rule <strong>R-02</strong>, and a Rejected Request cannot be cancelled. Perform a real Line Add or Remove (EXT12) first to clear this pointer while preserving Rejected history, then submit a new Request if approval is still required.");
+            } else if (resCode === 100000003) {
+                showStateNotice("info", "<strong>Superseded:</strong> This Request was superseded by a subsequent Opportunity Line change.");
+            } else if (resCode === 100000005) {
+                showStateNotice("info", "<strong>Cancelled:</strong> This Request was cancelled by a Sales Administrator.");
             } else {
-                statusDisc.textContent = "Below Threshold";
-                statusDisc.className = "threshold-status status-normal";
+                showStateNotice("info", "");
             }
+        }
+
+        function updateCommitButtonState() {
+            var btn = document.getElementById("btnCommit");
+            var refreshBtn = document.getElementById("btnRefresh");
+            refreshBtn.disabled = state.isLoading || state.isSubmitting;
+
+            if (state.operationMode === "Submit") {
+                btn.className = "btn btn-primary";
+                btn.textContent = state.isSubmitting ? "Submitting..." : "Submit for Approval";
+            } else {
+                btn.className = "btn btn-danger";
+                btn.textContent = state.isSubmitting ? "Cancelling..." : "Cancel Pending Approval";
+            }
+
+            if (state.isLoading || state.isSubmitting || !state.opp) {
+                btn.disabled = true;
+                return;
+            }
+
+            var isOpen = (state.opp.statecode === 0 && state.opp.statuscode === 100000000);
+            var stageVal = state.opp.vn_stage;
+            var total = Number(state.opp.vn_total || 0);
+            var discount = Number(state.opp.vn_maxdiscount || 0);
+            var requiresApproval = (total >= state.amountThreshold || discount > state.discountThreshold);
+            var currentResult = state.approval ? state.approval.vn_result : null;
+
+            if (state.operationMode === "Submit") {
+                var canSubmit = isOpen
+                    && (stageVal === 100000002 || stageVal === 100000003)
+                    && requiresApproval
+                    && !state.approval;
+                btn.disabled = !canSubmit;
+            } else {
+                var canCancel = isOpen
+                    && !!state.approval
+                    && currentResult === 100000000
+                    && !!cleanGuid(state.approval.vn_approvalrequestid);
+                btn.disabled = !canCancel;
+            }
+        }
+
+        function executeApprovalCommand() {
+            if (state.isSubmitting || state.isLoading || !state.opportunityId) return;
+
+            clearBanners();
+            if (!state.rowVersion) {
+                showError("Missing current Opportunity RowVersion. Click 'Refresh Record Version' and retry.", true);
+                return;
+            }
+
+            var payload = {
+                Operation: state.operationMode,
+                ExpectedRowVersion: state.rowVersion
+            };
+
+            if (state.operationMode === "Cancel") {
+                var reqId = state.approval ? cleanGuid(state.approval.vn_approvalrequestid) : "";
+                if (!reqId) {
+                    showError("No current Pending Approval Request is linked to this Opportunity.", true);
+                    return;
+                }
+                payload.RequestId = reqId;
+            }
+
+            state.isSubmitting = true;
+            updateCommitButtonState();
+
+            var endpoint = "vn_opportunities(" + state.opportunityId + ")/Microsoft.Dynamics.CRM.vn_ManageDealApproval";
+            postODataAction(endpoint, payload).then(
+                function (result) {
+                    state.isSubmitting = false;
+                    var resCode = result.Result;
+                    var resLabel = (RESULT_META[resCode] ? RESULT_META[resCode].label : String(resCode));
+                    var lines = [
+                        "RequestId: " + (result.RequestId || "--"),
+                        "Result: " + resLabel + " (" + resCode + ")",
+                        "Reason: " + (result.Reason || "--"),
+                        "CorrelationId: " + (result.CorrelationId || "--")
+                    ];
+
+                    if (state.operationMode === "Submit") {
+                        // Never claim human approval merely because Submit returned a Pending Request (§5.1)
+                        showOutcome(
+                            "info",
+                            "Approval Request Submitted (Pending — Awaiting Human Manager Decision)",
+                            lines
+                        );
+                    } else {
+                        showOutcome(
+                            "warn",
+                            "Pending Approval Request Cancelled (Pointer Cleared)",
+                            lines
+                        );
+                    }
+
+                    // Reload live Opportunity & Approval Request to reflect authoritative server state
+                    loadOpportunityAndApproval().then(
+                        function () { renderAll(); },
+                        function () { updateCommitButtonState(); }
+                    );
+                },
+                function (err) {
+                    state.isSubmitting = false;
+                    var msg = (err && err.message) ? err.message : "Deal approval request failed.";
+                    var isStale = msg.indexOf("CRM021") !== -1;
+                    showError(msg, isStale);
+                    updateCommitButtonState();
+                }
+            );
         }
 
         function closeDialog() {

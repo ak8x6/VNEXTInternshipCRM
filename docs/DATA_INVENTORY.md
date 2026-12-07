@@ -1,7 +1,7 @@
 # VNEXT Internship CRM — Master Data & Record Inventory
 
 **Solution:** `VNEXTInternshipCRM` | **Publisher Prefix:** `vn` | **Base Currency:** `USD` (`$`, Precision `2`; Product Unit Price Precision `4`) | **Time Zone:** `UTC`  
-**Last Synchronized & Audited Against Live Dataverse:** `2026-12-01` *(Milestone 4 Complete — Curated Demo Dataset 100% Untouched)*  
+**Last Synchronized & Audited Against Live Dataverse:** `2026-12-07` *(Milestone 5 Complete — M0–M4 Curated Records Intact + 2 Clean M5 Demo Additions)*  
 **Data Standard:** 100% Synthetic B2B Records (`@example.com` / `@example.test`), Zero Real-World PII
 
 ---
@@ -10,8 +10,8 @@
 
 This document is the **single source of truth for the curated B2B data inventory** currently provisioned in the `VNEXTInternshipCRM` Dataverse environment. Every GUID, lookup relationship, choice value, line total, and BPF state below was audited directly against live Dataverse Web API v9.2 responses.
 
-1. **Legitimate M3 Transactional Provenance (`§8.2`, `§8.4`):** Every single Opportunity (`13` clean deals), Opportunity Line (`12` clean lines), and Opportunity Sales Process BPF instance (`13` strictly `1:1` rows) was created exclusively through synchronous guarded Custom APIs (`EXT10 vn_QualifyLead`, `EXT12 vn_EditOpportunityLine`, and `EXT11 vn_TransitionOpportunity`) with zero bypasses of `PL01`–`PL03`.
-2. **M3 / M5 Approval Boundary (`§8.4`):** `vn_approvalrequest` strictly contains **`0` records** until M5 delivers `EXT13` (`vn_ManageDealApproval`) and `WF04` genuine Manager approval integration.
+1. **Legitimate M3/M5 Transactional Provenance (`§8.2`, `§8.4`, `§8.6`):** Every single curated Opportunity (`14` clean deals), Opportunity Line (`13` clean lines), and Opportunity Sales Process BPF instance (`14` strictly `1:1` rows) was created exclusively through synchronous guarded Custom APIs (`EXT10 vn_QualifyLead`, `EXT12 vn_EditOpportunityLine`, and `EXT11 vn_TransitionOpportunity`) with zero bypasses of `PL01`–`PL03`.
+2. **M5 Approval Authority & Cloud Flows (`§8.6`):** `EXT13` (`vn_ManageDealApproval`), the dedicated `Automation Worker` (`44` least-privilege rights), 3 Connection References, and all 4 solution-aware cloud flows (`WF00-Notify`, `WF01`, `WF02`, `WF04`) are active and live-verified with genuine human Manager decisions. Curated approval-ready deals span both **`Sales A`** (`Cedar Enterprise Gateway Upgrade`, `Cedar Plant 2 Telemetry Expansion`) and **`Sales B`** (`Alpine Cold-Chain Gateway Rollout`), while automated M5 test evidence is cleanly retired (`§10.4`).
 3. **Sibling Business Unit Isolation (`§6.1`):** Operational records span **`Sales A`** (`Rep A1`, `Rep A2`, `Manager A`), **`Sales B`** (`Rep B1`, `Manager B`), and Root BU **`org3b306249`** to verify territory isolation, peer Rep isolation, and organization-wide Account/Contact reuse.
 4. **Four-Decimal Currency Precision (`§1.1`, `BR17`):** Active catalog items (`vn_product`) store `Money(4)` unit prices (`PrecisionSource = 0`), verified live on `Cedar Sensor Calibration Rollout` (`3 × $100.0050 @ 10.00% = $270.02` using `MidpointRounding.AwayFromZero`).
 
@@ -42,7 +42,8 @@ All 6 sales test personas (`Sales Administrator`, `Manager A`, `Rep A1`, `Rep A2
 | **`Rep A2`** | `Sales A` | `Sales Representative` | `8b0f3227-89e3-f111-84ea-002248db522e` | `Manager A` (`59c4affe-...`) | Territory A peer representative (`SR05` isolation) |
 | **`Manager B`** | `Sales B` | `Sales Manager` | `2576ba3f-89e3-f111-84ea-002248db522e` | *None* | Territory B manager oversight |
 | **`Rep B1`** | `Sales B` | `Sales Representative` | `7cf4a856-89e3-f111-84ea-002248db522e` | `Manager B` (`2576ba3f-...`) | Territory B representative |
-| **`VNEXT Internal VNEXT-CRM-Internal-Writer`** *(SR03 App User)* | `org3b306249` (Root) | `VNEXT Internal CRM Writer` *(28 least-privilege rights; 0 Delete/Share/Admin)* | `f3f85cec-2de7-f111-84ea-002248db522e` | *N/A* | Technical service identity (`vn_InternalWriterUserId`) for scoped BPF & Approval writes inside verified Custom APIs |
+| **`VNEXT Internal VNEXT-CRM-Internal-Writer`** *(SR03 App User)* | `org3b306249` (Root) | `VNEXT Internal CRM Writer` *(34 least-privilege rights; 0 Delete/Share/Admin)* | `f3f85cec-2de7-f111-84ea-002248db522e` | *N/A* | Technical service identity (`vn_InternalWriterUserId`) for scoped BPF & Approval writes inside verified Custom APIs |
+| **`Automation Worker`** *(M5 Flow Worker)* | `org3b306249` (Root) | `VNEXT Automation Worker` *(44 least-privilege rights; 0 Opp Write/Approval Write/Delete/Admin)* | `5c5d6865-90f1-f111-a5ed-002248db522e` | *N/A* | Dedicated licensed Entra ID worker (`vn_AutomationWorkerId`) bound to `vn_cr_dataverse_worker` & `vn_cr_office365_notify` for `WF00`–`WF04` and `EXT13 RecordDecision` |
 
 *(Login UPNs and client identifiers are maintained locally in gitignored `readme_local.md`.)*
 
@@ -90,9 +91,9 @@ Organization-owned records (currency = `USD`), protected by Active unique Altern
 
 ---
 
-## 7. Curated Inbound Leads (`vn_lead`) — 25 Records (`10` Open · `13` Qualified · `2` Disqualified)
+## 7. Curated Inbound Leads (`vn_lead`) — 27 Records (`11` Open · `14` Qualified · `2` Disqualified)
 
-### 7.1 Open Leads Ready for Demo & Daily Queues (`10` Active)
+### 7.1 Open Leads Ready for Demo & Daily Queues (`11` Active)
 
 Platform Admin's `7` Open Leads cover all 4 `C01` sources (`Website = 2`, `Referral = 2`, `Event = 2`, `Cold Call = 1`) and stage dedicated Contacted Leads for **all 3 `EXT10` customer paths** (`Path 1 Reuse+Reuse`, `Path 2 Reuse+Create`, `Path 3 Create+Create`) plus `[CRM002]` missing-Need and `Duplicate` Disqualify demos.
 
@@ -108,8 +109,9 @@ Platform Admin's `7` Open Leads cover all 4 `C01` sources (`Website = 2`, `Refer
 | **Cedar Line 4 Predictive Maintenance** | `d01a5f5c-4fea-f111-84ea-002248db522e` | Active / `Contacted` | Website / Hot | `$18,000.00` | `2026-11-27` | Cedar Manufacturing · Karim Haddad *(Demo `EXT10` Path 1 Reuse+Reuse ready)* | Platform Admin (`org3b306249`) |
 | **Levant Cleanroom Monitoring Rollout** | `d31a5f5c-4fea-f111-84ea-002248db522e` | Active / `Contacted` | Referral / Hot | `$32,000.00` | `2026-11-27` | Levant Pharma Automation · Maya Boulos *(Demo `EXT10` Path 3 Create+Create ready)* | Platform Admin (`org3b306249`) |
 | **Cedar Plant 3 Sensor Inquiry (Duplicate Copy)** | `d61a5f5c-4fea-f111-84ea-002248db522e` | Active / `New` | Event / Cold | *(null)* | `2026-11-27` | Cedar Manufacturing · Samer Darwish *(Demo `Disqualify → Duplicate` ready)* | Platform Admin (`org3b306249`) |
+| **Byblos Plant 3 Telemetry Expansion Inquiry** *(M5 Rep A1 `WF01` Demo)* | `d695501b-19f2-f111-a5ed-002248db522e` | Active / `Contacted` | Website / Hot | `$28,000.00` | `2026-12-10` | Byblos Automation Systems · Hadi Nassar *(Ready to Qualify as `Rep A1` → triggers `WF01`)* | `Rep A1` (`Sales A`) |
 
-### 7.2 Closed Leads (`13` Qualified · `2` Disqualified)
+### 7.2 Closed Leads (`14` Qualified · `2` Disqualified)
 
 | Lead Name (`vn_name`) | `vn_leadid` (GUID) | Terminal Outcome | Resulting Opportunity / Reason | Owner (BU) |
 | :--- | :--- | :--- | :--- | :--- |
@@ -126,12 +128,13 @@ Platform Admin's `7` Open Leads cover all 4 `C01` sources (`Website = 2`, `Refer
 | **Lead - Alpine Warehouse Sensor Bid** | `c54e6de3-11e8-f111-84ea-002248db522e` | Inactive / `Qualified` | `Alpine Warehouse Sensor Bid (Closed Lost)` (`c84e6de3-...`) | `Rep B1` (`Sales B`) |
 | **Byblos Plant 2 Gateway Package Lead** | `ff10ea11-1ee8-f111-84ea-002248db522e` | Inactive / `Qualified` | `Byblos Plant 2 Gateway Package` (`0211ea11-...`) | `Rep A1` (`Sales A`) |
 | **Cedar Warehouse Pilot Evaluation Lead** | `0d11ea11-1ee8-f111-84ea-002248db522e` | Inactive / `Qualified` | `Cedar Warehouse Pilot Evaluation` (`1011ea11-...`) | Platform Admin |
+| **Lead - Alpine Cold-Chain Gateway Rollout** *(M5 `Sales B` Demo)* | `da95501b-19f2-f111-a5ed-002248db522e` | Inactive / `Qualified` | `Alpine Cold-Chain Gateway Rollout` (`de95501b-...`) | `Rep B1` (`Sales B`) |
 | **Trade Show Cold-Chain Monitoring** | `c1ce9297-cfe4-f111-84ea-002248db522e` | Inactive / `Disqualified` | Reason: `No Fit` (`100000000`) | Platform Admin |
 | **Legacy Packaging Retro-Fit (No Budget)** | `ddbd9fba-cfe4-f111-84ea-002248db522e` | Inactive / `Disqualified` | Reason: `No Budget` (`100000001`) | Platform Admin |
 
 ---
 
-## 8. Curated Opportunities (`vn_opportunity`), Lines (`vn_opportunityline`) & BPF Instances — 13 Deals · 12 Lines · 13 BPFs
+## 8. Curated Opportunities (`vn_opportunity`), Lines (`vn_opportunityline`) & BPF Instances — 14 Deals · 13 Lines · 14 BPFs
 
 Every Opportunity below has an Active unique `vn_originatinglead` link and strictly **`1` synchronized `vn_opportunitysalesprocess` BPF instance**.
 
@@ -150,12 +153,13 @@ Every Opportunity below has an Active unique `vn_originatinglead` link and stric
 | **Annual Fleet Analytics Expansion**<br>`6a9666a2-17e8-f111-84ea-002248db522e` | Platform Admin<br>(`org3b306249`) | Cedar Mfg / Rami Khoury | `Qualify` / Open / `10%` | `0` · `$0.00` / `0.00%` / *(null)* | Active / `Qualify`<br>`6b9666a2-...` | Live browser `EXT10` Path 2 qualification + At-Risk (`NextFU = 2026-11-19`) |
 | **Byblos Plant 2 Gateway Package**<br>`0211ea11-1ee8-f111-84ea-002248db522e` | `Rep A1`<br>(`Sales A`) | Byblos Automation / Hadi Nassar | `Close` / Open / `90%` | `1` (`1×PRD-2001 @ 10%`)<br>**`$11,250.00`** / **`10.00%`** / *(null)* | Active / `Close`<br>`0411ea11-...` | Live Demo Pack: last-line `[CRM007]` & exact `10.00%` non-trigger `Close as Won` |
 | **Cedar Warehouse Pilot Evaluation**<br>`1011ea11-1ee8-f111-84ea-002248db522e` | Platform Admin<br>(`org3b306249`) | Cedar Mfg / Karim Haddad | `Develop` / Open / `30%` | `1` (`1×PRD-3001 @ 0%`)<br>`$4,500.50` / `0.00%` / *(null)* | Active / `Develop`<br>`1211ea11-...` | Live Demo Pack: `Close as Lost` from `Develop` + Admin `C03` `Develop` bar |
+| **Alpine Cold-Chain Gateway Rollout** *(M5 `Sales B` Approval Demo)*<br>`de95501b-19f2-f111-a5ed-002248db522e` | `Rep B1`<br>(`Sales B`) | Alpine Logistics / Elena Meyer | `Close` / Open / `90%` | `1` (`5×PRD-2001 @ 0%`)<br>**`$62,500.00`** / `0.00%` / *(null)* | Active / `Close`<br>`e195501b-...` | Live M5 Demo: `Sales B` high-value (`>= $50,000`) routing to **`Manager B`** via `EXT13`/`WF04` |
 
 ---
 
-## 9. Curated Native Activities (`task` & `phonecall`) — 14 Records (`8` Tasks · `6` Phone Calls)
+## 9. Curated Native Activities (`task` & `phonecall`) — 15 Records (`9` Tasks · `6` Phone Calls)
 
-### 9.1 Tasks (`task`) — 8 Curated Records
+### 9.1 Tasks (`task`) — 9 Curated Records
 
 | Subject | `activityid` (GUID) | State / Status | Priority | Scheduled End (UTC) | Regarding Record | `vn_automationkey` | Owner |
 | :--- | :--- | :--- | :---: | :---: | :--- | :---: | :--- |
@@ -167,6 +171,7 @@ Every Opportunity below has an Active unique `vn_originatinglead` link and stric
 | **Prepare revised Alpine warehouse quote (Canceled after Lost)** | `3a2e68e9-11e8-f111-84ea-002248db522e` | **Canceled** / Canceled | Normal | `2026-11-26T12:00:00Z` | Opp: *Alpine Warehouse Sensor Bid (Closed Lost)* | *(null)* | `Rep B1` |
 | **Review Cedar Plant 3 qualification scope before call** | `d81a5f5c-4fea-f111-84ea-002248db522e` | Open / Not Started | High | `2026-11-27T17:00:00Z` | Lead: *Cedar Plant 3 Sensor Modernization* *(`V10` Due Today)* | *(null)* | Platform Admin |
 | **Prepare final delivery checklist for Byblos Plant 2** | `ab9e5762-4fea-f111-84ea-002248db522e` | Open / Not Started | High | `2026-11-27T17:30:00Z` | Opp: *Byblos Plant 2 Gateway Package* *(`V10` Due Today)* | *(null)* | `Rep A1` |
+| **Post-Qualification Follow-up: Alpine Cold-Chain Gateway Rollout** *(Created by `WF01`)* | `bfedd021-19f2-f111-a5ed-002248db522e` | Open / Not Started | Normal | `2026-12-08T09:00:00Z` | Opp: *Alpine Cold-Chain Gateway Rollout* | `postqual:da95501b-...` | `Rep B1` |
 
 ### 9.2 Phone Calls (`phonecall`) — 6 Curated Records
 
@@ -181,14 +186,11 @@ Every Opportunity below has an Active unique `vn_originatinglead` link and stric
 
 ---
 
-## 10. Empty M5-Locked Tables & Automated M3 Test Evidence Archive
+## 10. Approval Request Table & Automated Verification Archives
 
-### 10.1 Empty Tables Verified Live (`Count = 0`)
+### 10.1 M5 Verification Archive (`M5VERIFY-*`)
 
-| Entity Set | Table Display Name | Live Count | Architectural Rule |
-| :--- | :--- | :---: | :--- |
-| `vn_approvalrequests` | Approval Request | **`0`** | Created exclusively via `EXT13 vn_ManageDealApproval` & `WF04` starting in **M5** (`§8.4`) |
-| `annotations` | Notes | **`0`** | Clean baseline; no stray test notes |
+During Milestone 5 live verification (`2026-12-07`), isolated `M5VERIFY-*` records verified `EXT13` (12-scenario matrix), `WF01` + replay idempotency, `WF02` boundary/zero-mutation tests, and the full `WF04` genuine human `Manager A` E2E approval matrix (`Approve → Won`, `Reject → R-02 → Line Revision → Fresh Submit → Approve → Line Add Supersession`, Concurrent `Submit` race, and Admin `Cancel` + late callback refusal). All temporary `M5VERIFY-*` Leads, Opportunities, Tasks, Account, and Contact were cleanly retired through official lifecycle transitions (preserving immutable historical `vn_approvalrequest` audit records per `PL02` `[CRM017]`), leaving **`0` open `M5VERIFY-*` records** across every active queue and pipeline view. Full redacted run/correlation references are documented in [M5_Flows_and_Approval.md](M5_Flows_and_Approval.md).
 
 ### 10.2 Automated M3 Verification Archive (`[M3-E2E*]`, `[M3-AUDIT*]`, `[M3-STEP17*]`)
 
@@ -213,4 +215,6 @@ During Milestone 4 live verification (`2026-12-01`), an isolated `15`-check E2E 
 | **`vn_StaleDays`** | Decimal | Default `14` | UTC days without progress before Open deal is flagged Stale (`BR30` / `V08`) |
 | **`vn_EscalationDays`** | Decimal | Default `7` | UTC days overdue before open work escalates to Manager (`WF02`) |
 | **`vn_InternalWriterUserId`** | String | Current `f3f85cec-2de7-f111-84ea-002248db522e` | `SR03` Scoped Internal Writer Dataverse `systemuserid` (`§6.1`/`§6.2`; per-environment value) |
+| **`vn_AutomationWorkerId`** | String | Current `5c5d6865-90f1-f111-a5ed-002248db522e` | M5 `Automation Worker` Dataverse `systemuserid` (`§6.2`/`§8.6`; blank default, per-environment value) |
+| **Connection References (`3`)** | Solution Refs | `vn_cr_dataverse_worker`, `vn_cr_approvals_worker`, `vn_cr_office365_notify` | Solution-aware connectors for `WF00-Notify`, `WF01`, `WF02`, and `WF04` (`§8.6`) |
 | **Base Currency** | Lookup | **`USD`** (`US Dollar`, `c6c8babe-05ca-f111-a05a-7ced8d5f8fd9`) | Precision `2` standard; Precision `4` on `vn_product.vn_unitprice` and `vn_opportunityline.vn_unitprice` |

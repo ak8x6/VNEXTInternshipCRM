@@ -1,0 +1,11 @@
+<customapiresponseproperty uniquename="Reason">
+  <description default="Readable server outcome summary.">
+    <label description="Readable server outcome summary." languagecode="1033" />
+  </description>
+  <displayname default="Reason">
+    <label description="Reason" languagecode="1033" />
+  </displayname>
+  <iscustomizable>0</iscustomizable>
+  <name>vn_ManageDealApproval.Reason</name>
+  <type>10</type>
+</customapiresponseproperty>

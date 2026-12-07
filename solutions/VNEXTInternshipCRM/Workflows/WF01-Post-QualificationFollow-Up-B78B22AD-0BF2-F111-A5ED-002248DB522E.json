@@ -1,0 +1,311 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "vn_cr_dataverse_worker"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "When_Lead_Is_Qualified": {
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 3,
+              "subscriptionRequest/entityname": "vn_lead",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filteringattributes": "statecode,statuscode,vn_opportunity",
+              "subscriptionRequest/filterexpression": "statecode eq 1 and statuscode eq 100000002"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "actions": {
+        "Get_Qualified_Lead": {
+          "runAfter": {},
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "GetItem",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "vn_leads",
+              "recordId": "@triggerOutputs()?['body/vn_leadid']",
+              "$select": "vn_leadid,vn_name,statecode,statuscode,_vn_opportunity_value,_ownerid_value"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Condition_Lead_Has_Opportunity": {
+          "runAfter": {
+            "Get_Qualified_Lead": [
+              "Succeeded"
+            ]
+          },
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@outputs('Get_Qualified_Lead')?['body/statecode']",
+                  1
+                ]
+              },
+              {
+                "equals": [
+                  "@outputs('Get_Qualified_Lead')?['body/statuscode']",
+                  100000002
+                ]
+              },
+              {
+                "not": {
+                  "equals": [
+                    "@coalesce(outputs('Get_Qualified_Lead')?['body/_vn_opportunity_value'], '')",
+                    ""
+                  ]
+                }
+              }
+            ]
+          },
+          "actions": {
+            "Get_Resulting_Opportunity": {
+              "runAfter": {},
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "GetItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "vn_opportunities",
+                  "recordId": "@outputs('Get_Qualified_Lead')?['body/_vn_opportunity_value']",
+                  "$select": "vn_opportunityid,vn_name,_ownerid_value,vn_expectedclosedate"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Get_Opportunity_Owner": {
+              "runAfter": {
+                "Get_Resulting_Opportunity": [
+                  "Succeeded"
+                ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "GetItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "systemusers",
+                  "recordId": "@outputs('Get_Resulting_Opportunity')?['body/_ownerid_value']",
+                  "$select": "systemuserid,fullname,internalemailaddress,isdisabled"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Compose_Task_Spec": {
+              "runAfter": {
+                "Get_Opportunity_Owner": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Compose",
+              "inputs": {
+                "automationKey": "@concat('postqual:', toLower(string(outputs('Get_Qualified_Lead')?['body/vn_leadid'])))",
+                "dueUtc": "@addHours(startOfDay(addDays(utcNow(), 1)), 9)",
+                "subject": "@concat('Post-Qualification Follow-up: ', coalesce(outputs('Get_Resulting_Opportunity')?['body/vn_name'], 'Opportunity'))",
+                "description": "@concat('Automated post-qualification follow-up task for Opportunity ', coalesce(outputs('Get_Resulting_Opportunity')?['body/vn_name'], ''), ' (Originating Lead: ', coalesce(outputs('Get_Qualified_Lead')?['body/vn_name'], ''), '; Key: postqual:', toLower(string(outputs('Get_Qualified_Lead')?['body/vn_leadid'])), ').')"
+              }
+            },
+            "Create_PostQual_Task": {
+              "runAfter": {
+                "Compose_Task_Spec": [
+                  "Succeeded"
+                ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "tasks",
+                  "item/subject": "@outputs('Compose_Task_Spec')?['subject']",
+                  "item/description": "@outputs('Compose_Task_Spec')?['description']",
+                  "item/prioritycode": 1,
+                  "item/scheduledend": "@outputs('Compose_Task_Spec')?['dueUtc']",
+                  "item/vn_automationkey": "@outputs('Compose_Task_Spec')?['automationKey']",
+                  "item/regardingobjectid_vn_opportunity_task@odata.bind": "@concat('/vn_opportunities(', outputs('Get_Resulting_Opportunity')?['body/vn_opportunityid'], ')')",
+                  "item/ownerid_task@odata.bind": "@concat('/systemusers(', outputs('Get_Opportunity_Owner')?['body/systemuserid'], ')')"
+                },
+                "authentication": "@parameters('$authentication')",
+                "retryPolicy": {
+                  "type": "none"
+                }
+              }
+            },
+            "Scope_Recover_Existing_Keyed_Task": {
+              "runAfter": {
+                "Create_PostQual_Task": [
+                  "Failed"
+                ]
+              },
+              "type": "Scope",
+              "actions": {
+                "List_Existing_Keyed_Task": {
+                  "runAfter": {},
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "ListRecords",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "tasks",
+                      "$filter": "@concat('vn_automationkey eq ''', outputs('Compose_Task_Spec')?['automationKey'], '''')",
+                      "$select": "activityid,subject,scheduledend,vn_automationkey,_ownerid_value",
+                      "$top": 1
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "Condition_Existing_Task_Located": {
+                  "runAfter": {
+                    "List_Existing_Keyed_Task": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "If",
+                  "expression": {
+                    "greater": [
+                      "@length(outputs('List_Existing_Keyed_Task')?['body/value'])",
+                      0
+                    ]
+                  },
+                  "actions": {},
+                  "else": {
+                    "actions": {
+                      "Terminate_Task_Failure": {
+                        "runAfter": {},
+                        "type": "Terminate",
+                        "inputs": {
+                          "runStatus": "Failed",
+                          "runError": {
+                            "code": "WF01_TASK_CREATE_FAILED",
+                            "message": "Post-qualification Task creation failed and no existing keyed Task was found."
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "Compose_Confirmed_Task": {
+              "runAfter": {
+                "Scope_Recover_Existing_Keyed_Task": [
+                  "Succeeded",
+                  "Skipped"
+                ]
+              },
+              "type": "Compose",
+              "inputs": {
+                "taskId": "@coalesce(outputs('Create_PostQual_Task')?['body/activityid'], first(outputs('List_Existing_Keyed_Task')?['body/value'])?['activityid'])",
+                "wasRecovered": "@equals(outputs('Create_PostQual_Task')?['body/activityid'], null)",
+                "automationKey": "@outputs('Compose_Task_Spec')?['automationKey']",
+                "dueUtc": "@outputs('Compose_Task_Spec')?['dueUtc']"
+              }
+            },
+            "Scope_Notify_Owner": {
+              "runAfter": {
+                "Compose_Confirmed_Task": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Scope",
+              "actions": {
+                "Run_WF00_Notify": {
+                  "runAfter": {},
+                  "type": "Workflow",
+                  "inputs": {
+                    "host": {
+                      "workflowReferenceName": "96639ea2-0bf2-f111-a5ed-002248db522e"
+                    },
+                    "body": {
+                      "text": "@coalesce(outputs('Get_Opportunity_Owner')?['body/internalemailaddress'], '')",
+                      "text_1": "@concat('Post-Qualification Follow-up Task Ready: ', coalesce(outputs('Get_Resulting_Opportunity')?['body/vn_name'], 'Opportunity'))",
+                      "text_2": "Post-Qualification",
+                      "text_3": "@concat('Hello ', coalesce(outputs('Get_Opportunity_Owner')?['body/fullname'], 'Sales Representative'), ',', decodeUriComponent('%0A'), 'Your qualified Lead (', coalesce(outputs('Get_Qualified_Lead')?['body/vn_name'], ''), ') created Opportunity ', coalesce(outputs('Get_Resulting_Opportunity')?['body/vn_name'], ''), '.', decodeUriComponent('%0A'), 'Follow-up Task ID: ', outputs('Compose_Confirmed_Task')?['taskId'], decodeUriComponent('%0A'), 'Due (UTC): ', outputs('Compose_Confirmed_Task')?['dueUtc'], decodeUriComponent('%0A'), 'Automation Key: ', outputs('Compose_Confirmed_Task')?['automationKey'])",
+                      "text_4": "",
+                      "text_5": "@outputs('Compose_Confirmed_Task')?['automationKey']",
+                      "text_6": "WF01",
+                      "text_7": "@workflow()['run']['name']"
+                    }
+                  }
+                }
+              }
+            },
+            "Compose_WF01_Run_Summary": {
+              "runAfter": {
+                "Scope_Notify_Owner": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "type": "Compose",
+              "inputs": {
+                "leadId": "@outputs('Get_Qualified_Lead')?['body/vn_leadid']",
+                "opportunityId": "@outputs('Get_Resulting_Opportunity')?['body/vn_opportunityid']",
+                "ownerId": "@outputs('Get_Opportunity_Owner')?['body/systemuserid']",
+                "taskId": "@outputs('Compose_Confirmed_Task')?['taskId']",
+                "wasRecovered": "@outputs('Compose_Confirmed_Task')?['wasRecovered']",
+                "automationKey": "@outputs('Compose_Confirmed_Task')?['automationKey']",
+                "dueUtc": "@outputs('Compose_Confirmed_Task')?['dueUtc']",
+                "notifyResult": "@coalesce(outputs('Run_WF00_Notify')?['body'], 'NotificationFailedOrSkipped')"
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          }
+        }
+      },
+      "outputs": {}
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

@@ -1,0 +1,527 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "vn_cr_dataverse_worker"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_approvals": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "vn_cr_approvals_worker"
+        },
+        "api": {
+          "name": "shared_approvals"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "When_Pending_Approval_Request_Is_Added": {
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 1,
+              "subscriptionRequest/entityname": "vn_approvalrequest",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filterexpression": "vn_result eq 100000000"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "actions": {
+        "Get_Approval_Request": {
+          "runAfter": {},
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "GetItem",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "vn_approvalrequests",
+              "recordId": "@triggerOutputs()?['body/vn_approvalrequestid']",
+              "$select": "vn_approvalrequestid,vn_name,vn_result,vn_total,vn_maxdiscount,vn_submittedon,_vn_opportunity_value,_vn_dealowner_value,_vn_approver_value"
+            },
+            "authentication": "@parameters('$authentication')",
+            "retryPolicy": {
+              "type": "exponential",
+              "count": 3,
+              "interval": "PT5S",
+              "maximumInterval": "PT30S"
+            }
+          }
+        },
+        "Condition_Still_Pending": {
+          "runAfter": {
+            "Get_Approval_Request": [
+              "Succeeded"
+            ]
+          },
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@outputs('Get_Approval_Request')?['body/vn_result']",
+                  100000000
+                ]
+              },
+              {
+                "not": {
+                  "equals": [
+                    "@coalesce(outputs('Get_Approval_Request')?['body/_vn_opportunity_value'], '')",
+                    ""
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "equals": [
+                    "@coalesce(outputs('Get_Approval_Request')?['body/_vn_approver_value'], '')",
+                    ""
+                  ]
+                }
+              }
+            ]
+          },
+          "actions": {
+            "Get_Opportunity": {
+              "runAfter": {},
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "GetItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "vn_opportunities",
+                  "recordId": "@outputs('Get_Approval_Request')?['body/_vn_opportunity_value']",
+                  "$select": "vn_opportunityid,vn_name,vn_stage,vn_total,vn_maxdiscount,_vn_currentapproval_value,_ownerid_value"
+                },
+                "authentication": "@parameters('$authentication')",
+                "retryPolicy": {
+                  "type": "exponential",
+                  "count": 3,
+                  "interval": "PT5S",
+                  "maximumInterval": "PT30S"
+                }
+              }
+            },
+            "Get_Deal_Owner": {
+              "runAfter": {},
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "GetItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "systemusers",
+                  "recordId": "@outputs('Get_Approval_Request')?['body/_vn_dealowner_value']",
+                  "$select": "systemuserid,fullname,internalemailaddress,isdisabled"
+                },
+                "authentication": "@parameters('$authentication')",
+                "retryPolicy": {
+                  "type": "exponential",
+                  "count": 3,
+                  "interval": "PT5S",
+                  "maximumInterval": "PT30S"
+                }
+              }
+            },
+            "Get_Server_Resolved_Approver": {
+              "runAfter": {},
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "GetItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "systemusers",
+                  "recordId": "@outputs('Get_Approval_Request')?['body/_vn_approver_value']",
+                  "$select": "systemuserid,fullname,internalemailaddress,azureactivedirectoryobjectid,isdisabled"
+                },
+                "authentication": "@parameters('$authentication')",
+                "retryPolicy": {
+                  "type": "exponential",
+                  "count": 3,
+                  "interval": "PT5S",
+                  "maximumInterval": "PT30S"
+                }
+              }
+            },
+            "Condition_Approver_Email_Valid": {
+              "runAfter": {
+                "Get_Opportunity": [
+                  "Succeeded"
+                ],
+                "Get_Deal_Owner": [
+                  "Succeeded"
+                ],
+                "Get_Server_Resolved_Approver": [
+                  "Succeeded"
+                ]
+              },
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "not": {
+                      "equals": [
+                        "@outputs('Get_Server_Resolved_Approver')?['body/isdisabled']",
+                        true
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "equals": [
+                        "@trim(coalesce(outputs('Get_Server_Resolved_Approver')?['body/internalemailaddress'], ''))",
+                        ""
+                      ]
+                    }
+                  }
+                ]
+              },
+              "actions": {
+                "Scope_Start_And_Wait_For_Approval": {
+                  "runAfter": {},
+                  "type": "Scope",
+                  "actions": {
+                    "Start_And_Wait_For_Approval": {
+                      "runAfter": {},
+                      "type": "OpenApiConnectionWebhook",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_approvals",
+                          "operationId": "StartAndWaitForAnApproval",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_approvals"
+                        },
+                        "parameters": {
+                          "approvalType": "Basic",
+                          "WebhookApprovalCreationInput/title": "@concat('Commercial Approval: ', coalesce(outputs('Get_Opportunity')?['body/vn_name'], 'Opportunity'), ' ($', string(coalesce(outputs('Get_Approval_Request')?['body/vn_total'], 0)), ' USD, ', string(coalesce(outputs('Get_Approval_Request')?['body/vn_maxdiscount'], 0)), '% max disc)')",
+                          "WebhookApprovalCreationInput/assignedTo": "@outputs('Get_Server_Resolved_Approver')?['body/internalemailaddress']",
+                          "WebhookApprovalCreationInput/details": "@concat('A commercial deal requires your Sales Manager decision before closing as Won.', decodeUriComponent('%0A%0A'), 'Opportunity: ', coalesce(outputs('Get_Opportunity')?['body/vn_name'], 'Unnamed'), decodeUriComponent('%0A'), 'Deal Owner: ', coalesce(outputs('Get_Deal_Owner')?['body/fullname'], 'Unknown'), decodeUriComponent('%0A'), 'Snapshot Total (USD): ', string(coalesce(outputs('Get_Approval_Request')?['body/vn_total'], 0)), decodeUriComponent('%0A'), 'Snapshot Max Discount (%): ', string(coalesce(outputs('Get_Approval_Request')?['body/vn_maxdiscount'], 0)), decodeUriComponent('%0A'), 'Approval Request ID: ', outputs('Get_Approval_Request')?['body/vn_approvalrequestid'], decodeUriComponent('%0A'), 'Submitted On (UTC): ', coalesce(outputs('Get_Approval_Request')?['body/vn_submittedon'], 'N/A'), decodeUriComponent('%0A%0A'), 'Note: Comments are required if you choose Reject. Reassignment is disabled; only the server-resolved Manager may decide.')",
+                          "WebhookApprovalCreationInput/itemLink": "@if(contains(coalesce(outputs('Get_Opportunity')?['body/@odata.id'], ''), '/api/data'), concat(first(split(outputs('Get_Opportunity')?['body/@odata.id'], '/api/data')), '/main.aspx?etn=vn_opportunity&id=', outputs('Get_Approval_Request')?['body/_vn_opportunity_value'], '&pagetype=entityrecord'), '')",
+                          "WebhookApprovalCreationInput/itemLinkDescription": "Open Opportunity in VNEXT CRM",
+                          "WebhookApprovalCreationInput/enableNotifications": true,
+                          "WebhookApprovalCreationInput/enableReassignment": false
+                        },
+                        "authentication": "@parameters('$authentication')",
+                        "retryPolicy": {
+                          "type": "none"
+                        }
+                      }
+                    }
+                  }
+                },
+                "Scope_Process_Manager_Decision": {
+                  "runAfter": {
+                    "Scope_Start_And_Wait_For_Approval": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "Scope",
+                  "actions": {
+                    "Compose_Connector_Decision": {
+                      "runAfter": {},
+                      "type": "Compose",
+                      "inputs": {
+                        "approvalName": "@coalesce(outputs('Start_And_Wait_For_Approval')?['body/name'], '')",
+                        "rawOutcome": "@coalesce(first(outputs('Start_And_Wait_For_Approval')?['body/responses'])?['approverResponse'], outputs('Start_And_Wait_For_Approval')?['body/outcome'], '')",
+                        "responderEntraId": "@coalesce(first(outputs('Start_And_Wait_For_Approval')?['body/responses'])?['responder/id'], '')",
+                        "responderEmail": "@coalesce(first(outputs('Start_And_Wait_For_Approval')?['body/responses'])?['responder/email'], '')",
+                        "responderName": "@coalesce(first(outputs('Start_And_Wait_For_Approval')?['body/responses'])?['responder/displayName'], '')",
+                        "comments": "@trim(coalesce(first(outputs('Start_And_Wait_For_Approval')?['body/responses'])?['comments'], ''))",
+                        "completionDate": "@coalesce(outputs('Start_And_Wait_For_Approval')?['body/completionDate'], '')"
+                      }
+                    },
+                    "Scope_Invoke_EXT13_RecordDecision": {
+                      "runAfter": {
+                        "Compose_Connector_Decision": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "Scope",
+                      "actions": {
+                        "Invoke_EXT13_RecordDecision": {
+                          "runAfter": {},
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "connectionName": "shared_commondataserviceforapps",
+                              "operationId": "PerformBoundAction",
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                            },
+                            "parameters": {
+                              "entityName": "vn_opportunities",
+                              "actionName": "Microsoft.Dynamics.CRM.vn_ManageDealApproval",
+                              "recordId": "@outputs('Get_Approval_Request')?['body/_vn_opportunity_value']",
+                              "item/Operation": "RecordDecision",
+                              "item/RequestId": "@outputs('Get_Approval_Request')?['body/vn_approvalrequestid']",
+                              "item/ResponderEntraId": "@outputs('Compose_Connector_Decision')?['responderEntraId']",
+                              "item/Outcome": "@outputs('Compose_Connector_Decision')?['rawOutcome']",
+                              "item/Comments": "@outputs('Compose_Connector_Decision')?['comments']"
+                            },
+                            "authentication": "@parameters('$authentication')",
+                            "retryPolicy": {
+                              "type": "none"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "Scope_Notify_Owner_Decision_Recorded": {
+                      "runAfter": {
+                        "Scope_Invoke_EXT13_RecordDecision": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "Scope",
+                      "actions": {
+                        "Run_WF00_Owner_Decision": {
+                          "runAfter": {},
+                          "type": "Workflow",
+                          "inputs": {
+                            "host": {
+                              "workflowReferenceName": "96639ea2-0bf2-f111-a5ed-002248db522e"
+                            },
+                            "body": {
+                              "text": "@coalesce(outputs('Get_Deal_Owner')?['body/internalemailaddress'], '')",
+                              "text_1": "@concat('Deal Approval ', if(equals(outputs('Invoke_EXT13_RecordDecision')?['body/Result'], 100000001), 'Approved', 'Rejected'), ': ', coalesce(outputs('Get_Opportunity')?['body/vn_name'], 'Opportunity'))",
+                              "text_2": "Approval Decision",
+                              "text_3": "@concat('Commercial approval decision recorded for Opportunity: ', coalesce(outputs('Get_Opportunity')?['body/vn_name'], 'Opportunity'), decodeUriComponent('%0A'), 'Decision: ', if(equals(outputs('Invoke_EXT13_RecordDecision')?['body/Result'], 100000001), 'Approved', 'Rejected'), decodeUriComponent('%0A'), 'Manager Responder: ', coalesce(outputs('Get_Server_Resolved_Approver')?['body/fullname'], 'Manager'), decodeUriComponent('%0A'), 'Comments: ', if(equals(outputs('Compose_Connector_Decision')?['comments'], ''), '(None)', outputs('Compose_Connector_Decision')?['comments']), decodeUriComponent('%0A'), 'Approval Request ID: ', outputs('Get_Approval_Request')?['body/vn_approvalrequestid'], decodeUriComponent('%0A'), 'Server Correlation ID: ', coalesce(outputs('Invoke_EXT13_RecordDecision')?['body/CorrelationId'], 'N/A'), decodeUriComponent('%0A%0A'), if(equals(outputs('Invoke_EXT13_RecordDecision')?['body/Result'], 100000001), 'Next Step: You may now proceed to Close as Won provided Opportunity Lines remain unchanged.', 'Next Step: This Rejected Request remains immutable and current (not auto-resubmitted). To seek re-approval, first make an actual Opportunity Line Add or Remove to clear the rejected request pointer, then submit a fresh approval request.'))",
+                              "text_4": "@if(contains(coalesce(outputs('Get_Opportunity')?['body/@odata.id'], ''), '/api/data'), concat(first(split(outputs('Get_Opportunity')?['body/@odata.id'], '/api/data')), '/main.aspx?etn=vn_opportunity&id=', outputs('Get_Approval_Request')?['body/_vn_opportunity_value'], '&pagetype=entityrecord'), '')",
+                              "text_5": "@coalesce(outputs('Invoke_EXT13_RecordDecision')?['body/CorrelationId'], outputs('Get_Approval_Request')?['body/vn_approvalrequestid'])",
+                              "text_6": "WF04",
+                              "text_7": "@workflow()['run']['name']"
+                            },
+                            "retryPolicy": {
+                              "type": "none"
+                            }
+                          }
+                        },
+                        "Compose_WF04_Recorded_Summary": {
+                          "runAfter": {
+                            "Run_WF00_Owner_Decision": [
+                              "Succeeded",
+                              "Failed",
+                              "TimedOut"
+                            ]
+                          },
+                          "type": "Compose",
+                          "inputs": {
+                            "status": "DecisionRecorded",
+                            "requestId": "@outputs('Get_Approval_Request')?['body/vn_approvalrequestid']",
+                            "opportunityId": "@outputs('Get_Approval_Request')?['body/_vn_opportunity_value']",
+                            "approverId": "@outputs('Get_Approval_Request')?['body/_vn_approver_value']",
+                            "responderEntraId": "@outputs('Compose_Connector_Decision')?['responderEntraId']",
+                            "connectorOutcome": "@outputs('Compose_Connector_Decision')?['rawOutcome']",
+                            "ext13Accepted": "@outputs('Invoke_EXT13_RecordDecision')?['body/Accepted']",
+                            "ext13Result": "@outputs('Invoke_EXT13_RecordDecision')?['body/Result']",
+                            "ext13Reason": "@outputs('Invoke_EXT13_RecordDecision')?['body/Reason']",
+                            "ext13CorrelationId": "@outputs('Invoke_EXT13_RecordDecision')?['body/CorrelationId']",
+                            "notifyResult": "@coalesce(outputs('Run_WF00_Owner_Decision')?['body'], 'NotifyFailed')"
+                          }
+                        }
+                      }
+                    },
+                    "Scope_Handle_EXT13_Callback_Refusal": {
+                      "runAfter": {
+                        "Scope_Invoke_EXT13_RecordDecision": [
+                          "Failed",
+                          "TimedOut"
+                        ]
+                      },
+                      "type": "Scope",
+                      "actions": {
+                        "Run_WF00_Callback_Refused": {
+                          "runAfter": {},
+                          "type": "Workflow",
+                          "inputs": {
+                            "host": {
+                              "workflowReferenceName": "96639ea2-0bf2-f111-a5ed-002248db522e"
+                            },
+                            "body": {
+                              "text": "@coalesce(outputs('Get_Deal_Owner')?['body/internalemailaddress'], '')",
+                              "text_1": "@concat('Approval Response Not Applied: ', coalesce(outputs('Get_Opportunity')?['body/vn_name'], 'Opportunity'))",
+                              "text_2": "Approval Callback Refused",
+                              "text_3": "@concat('A Manager approval response was received, but Dataverse EXT13 did not accept it for Opportunity: ', coalesce(outputs('Get_Opportunity')?['body/vn_name'], 'Opportunity'), decodeUriComponent('%0A'), 'Approval Request ID: ', outputs('Get_Approval_Request')?['body/vn_approvalrequestid'], decodeUriComponent('%0A'), 'Reported Outcome: ', coalesce(outputs('Compose_Connector_Decision')?['rawOutcome'], 'Unknown'), decodeUriComponent('%0A'), 'Server Detail: ', coalesce(outputs('Invoke_EXT13_RecordDecision')?['body/error/message'], 'Callback rejected by server guard (stale, superseded, cancelled, or missing rejection comments).'), decodeUriComponent('%0A%0A'), 'Dataverse remains authoritative. Refresh the Opportunity to verify current approval status.')",
+                              "text_4": "@if(contains(coalesce(outputs('Get_Opportunity')?['body/@odata.id'], ''), '/api/data'), concat(first(split(outputs('Get_Opportunity')?['body/@odata.id'], '/api/data')), '/main.aspx?etn=vn_opportunity&id=', outputs('Get_Approval_Request')?['body/_vn_opportunity_value'], '&pagetype=entityrecord'), '')",
+                              "text_5": "@concat('refused:', outputs('Get_Approval_Request')?['body/vn_approvalrequestid'])",
+                              "text_6": "WF04",
+                              "text_7": "@workflow()['run']['name']"
+                            },
+                            "retryPolicy": {
+                              "type": "none"
+                            }
+                          }
+                        },
+                        "Compose_WF04_Callback_Refused_Summary": {
+                          "runAfter": {
+                            "Run_WF00_Callback_Refused": [
+                              "Succeeded",
+                              "Failed",
+                              "TimedOut"
+                            ]
+                          },
+                          "type": "Compose",
+                          "inputs": {
+                            "status": "CallbackRefusedByEXT13",
+                            "requestId": "@outputs('Get_Approval_Request')?['body/vn_approvalrequestid']",
+                            "opportunityId": "@outputs('Get_Approval_Request')?['body/_vn_opportunity_value']",
+                            "connectorOutcome": "@outputs('Compose_Connector_Decision')?['rawOutcome']",
+                            "responderEntraId": "@outputs('Compose_Connector_Decision')?['responderEntraId']",
+                            "ext13Error": "@coalesce(outputs('Invoke_EXT13_RecordDecision')?['body'], 'UnknownError')",
+                            "notifyResult": "@coalesce(outputs('Run_WF00_Callback_Refused')?['body'], 'NotifyFailed')"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "Scope_Handle_Approval_Connector_Failure": {
+                  "runAfter": {
+                    "Scope_Start_And_Wait_For_Approval": [
+                      "Failed",
+                      "TimedOut"
+                    ]
+                  },
+                  "type": "Scope",
+                  "actions": {
+                    "Run_WF00_Connector_Failure": {
+                      "runAfter": {},
+                      "type": "Workflow",
+                      "inputs": {
+                        "host": {
+                          "workflowReferenceName": "96639ea2-0bf2-f111-a5ed-002248db522e"
+                        },
+                        "body": {
+                          "text": "@coalesce(outputs('Get_Deal_Owner')?['body/internalemailaddress'], '')",
+                          "text_1": "@concat('Approval Delivery Interrupted (Pending): ', coalesce(outputs('Get_Opportunity')?['body/vn_name'], 'Opportunity'))",
+                          "text_2": "Approval Delivery Alert",
+                          "text_3": "@concat('Approval coordination could not complete for Opportunity: ', coalesce(outputs('Get_Opportunity')?['body/vn_name'], 'Opportunity'), decodeUriComponent('%0A'), 'Approval Request ID: ', outputs('Get_Approval_Request')?['body/vn_approvalrequestid'], decodeUriComponent('%0A'), 'Status: The Approval Request remains Pending in Dataverse and approval-required Won remains blocked.', decodeUriComponent('%0A'), 'Action Required: A Sales Administrator should inspect WF04 run history and, if appropriate, Cancel the Pending Request so a fresh approval can be submitted.')",
+                          "text_4": "@if(contains(coalesce(outputs('Get_Opportunity')?['body/@odata.id'], ''), '/api/data'), concat(first(split(outputs('Get_Opportunity')?['body/@odata.id'], '/api/data')), '/main.aspx?etn=vn_opportunity&id=', outputs('Get_Approval_Request')?['body/_vn_opportunity_value'], '&pagetype=entityrecord'), '')",
+                          "text_5": "@concat('fail:', outputs('Get_Approval_Request')?['body/vn_approvalrequestid'])",
+                          "text_6": "WF04",
+                          "text_7": "@workflow()['run']['name']"
+                        },
+                        "retryPolicy": {
+                          "type": "none"
+                        }
+                      }
+                    },
+                    "Compose_WF04_Connector_Failure_Summary": {
+                      "runAfter": {
+                        "Run_WF00_Connector_Failure": [
+                          "Succeeded",
+                          "Failed",
+                          "TimedOut"
+                        ]
+                      },
+                      "type": "Compose",
+                      "inputs": {
+                        "status": "ConnectorFailedOrTimedOut_LeftPending",
+                        "requestId": "@outputs('Get_Approval_Request')?['body/vn_approvalrequestid']",
+                        "opportunityId": "@outputs('Get_Approval_Request')?['body/_vn_opportunity_value']",
+                        "approverId": "@outputs('Get_Approval_Request')?['body/_vn_approver_value']",
+                        "connectorOutput": "@coalesce(outputs('Start_And_Wait_For_Approval')?['body'], 'NoResponseBody')",
+                        "notifyResult": "@coalesce(outputs('Run_WF00_Connector_Failure')?['body'], 'NotifyFailed')"
+                      }
+                    }
+                  }
+                }
+              },
+              "else": {
+                "actions": {
+                  "Run_WF00_Approver_Invalid": {
+                    "runAfter": {},
+                    "type": "Workflow",
+                    "inputs": {
+                      "host": {
+                        "workflowReferenceName": "96639ea2-0bf2-f111-a5ed-002248db522e"
+                      },
+                      "body": {
+                        "text": "@coalesce(outputs('Get_Deal_Owner')?['body/internalemailaddress'], '')",
+                        "text_1": "@concat('Approval Routing Blocked (Pending): ', coalesce(outputs('Get_Opportunity')?['body/vn_name'], 'Opportunity'))",
+                        "text_2": "Approval Delivery Alert",
+                        "text_3": "@concat('Approval coordination could not complete for Opportunity: ', coalesce(outputs('Get_Opportunity')?['body/vn_name'], 'Opportunity'), decodeUriComponent('%0A'), 'Approval Request ID: ', outputs('Get_Approval_Request')?['body/vn_approvalrequestid'], decodeUriComponent('%0A'), 'Status: The Approval Request remains Pending in Dataverse and approval-required Won remains blocked.', decodeUriComponent('%0A'), 'Action Required: A Sales Administrator should inspect WF04 run history and, if appropriate, Cancel the Pending Request so a fresh approval can be submitted.')",
+                        "text_4": "@if(contains(coalesce(outputs('Get_Opportunity')?['body/@odata.id'], ''), '/api/data'), concat(first(split(outputs('Get_Opportunity')?['body/@odata.id'], '/api/data')), '/main.aspx?etn=vn_opportunity&id=', outputs('Get_Approval_Request')?['body/_vn_opportunity_value'], '&pagetype=entityrecord'), '')",
+                        "text_5": "@concat('invalid-approver:', outputs('Get_Approval_Request')?['body/vn_approvalrequestid'])",
+                        "text_6": "WF04",
+                        "text_7": "@workflow()['run']['name']"
+                      },
+                      "retryPolicy": {
+                        "type": "none"
+                      }
+                    }
+                  },
+                  "Compose_WF04_Invalid_Approver_Summary": {
+                    "runAfter": {
+                      "Run_WF00_Approver_Invalid": [
+                        "Succeeded",
+                        "Failed",
+                        "TimedOut"
+                      ]
+                    },
+                    "type": "Compose",
+                    "inputs": {
+                      "status": "ApproverDisabledOrMissingEmail_LeftPending",
+                      "requestId": "@outputs('Get_Approval_Request')?['body/vn_approvalrequestid']",
+                      "approverId": "@outputs('Get_Approval_Request')?['body/_vn_approver_value']"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "actions": {
+              "Compose_WF04_Skipped_NotPending": {
+                "runAfter": {},
+                "type": "Compose",
+                "inputs": {
+                  "status": "Skipped_NotPending",
+                  "requestId": "@outputs('Get_Approval_Request')?['body/vn_approvalrequestid']",
+                  "currentResult": "@outputs('Get_Approval_Request')?['body/vn_result']"
+                }
+              }
+            }
+          }
+        }
+      },
+      "outputs": {}
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

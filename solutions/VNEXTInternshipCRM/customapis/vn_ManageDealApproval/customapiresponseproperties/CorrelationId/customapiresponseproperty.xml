@@ -1,0 +1,11 @@
+<customapiresponseproperty uniquename="CorrelationId">
+  <description default="Execution CorrelationId GUID string.">
+    <label description="Execution CorrelationId GUID string." languagecode="1033" />
+  </description>
+  <displayname default="Correlation ID">
+    <label description="Correlation ID" languagecode="1033" />
+  </displayname>
+  <iscustomizable>0</iscustomizable>
+  <name>vn_ManageDealApproval.CorrelationId</name>
+  <type>10</type>
+</customapiresponseproperty>

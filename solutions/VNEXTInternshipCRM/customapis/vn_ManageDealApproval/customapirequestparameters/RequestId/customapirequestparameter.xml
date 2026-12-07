@@ -1,0 +1,12 @@
+<customapirequestparameter uniquename="RequestId">
+  <description default="Current Approval Request GUID required for RecordDecision and Cancel; omitted for Submit.">
+    <label description="Current Approval Request GUID required for RecordDecision and Cancel; omitted for Submit." languagecode="1033" />
+  </description>
+  <displayname default="Request ID">
+    <label description="Request ID" languagecode="1033" />
+  </displayname>
+  <iscustomizable>0</iscustomizable>
+  <isoptional>1</isoptional>
+  <name>vn_ManageDealApproval.RequestId</name>
+  <type>12</type>
+</customapirequestparameter>

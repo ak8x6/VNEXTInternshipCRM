@@ -1,0 +1,12 @@
+<customapirequestparameter uniquename="ResponderEntraId">
+  <description default="RecordDecision only: Approvals connector responder Entra Object ID correlation input verified against immutable vn_approver.">
+    <label description="RecordDecision only: Approvals connector responder Entra Object ID correlation input verified against immutable vn_approver." languagecode="1033" />
+  </description>
+  <displayname default="Responder Entra ID">
+    <label description="Responder Entra ID" languagecode="1033" />
+  </displayname>
+  <iscustomizable>0</iscustomizable>
+  <isoptional>1</isoptional>
+  <name>vn_ManageDealApproval.ResponderEntraId</name>
+  <type>10</type>
+</customapirequestparameter>

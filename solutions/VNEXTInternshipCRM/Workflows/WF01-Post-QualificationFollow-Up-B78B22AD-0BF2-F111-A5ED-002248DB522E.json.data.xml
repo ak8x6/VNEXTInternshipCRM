@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Workflow WorkflowId="{b78b22ad-0bf2-f111-a5ed-002248db522e}" Name="WF01 - Post-Qualification Follow-Up" Description="Creates one Normal-priority post-qualification follow-up Task due 09:00 UTC next day with Active-unique vn_automationkey postqual:{LeadGUID}, then calls WF00-Notify." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <JsonFileName>/Workflows/WF01-Post-QualificationFollow-Up-B78B22AD-0BF2-F111-A5ED-002248DB522E.json</JsonFileName>
+  <Type>1</Type>
+  <Subprocess>0</Subprocess>
+  <Category>5</Category>
+  <Mode>0</Mode>
+  <Scope>4</Scope>
+  <OnDemand>0</OnDemand>
+  <TriggerOnCreate>0</TriggerOnCreate>
+  <TriggerOnDelete>0</TriggerOnDelete>
+  <AsyncAutodelete>0</AsyncAutodelete>
+  <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
+  <StateCode>1</StateCode>
+  <StatusCode>2</StatusCode>
+  <RunAs>1</RunAs>
+  <IsTransacted>1</IsTransacted>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsCustomizable>1</IsCustomizable>
+  <BusinessProcessType>0</BusinessProcessType>
+  <IsCustomProcessingStepAllowedForOtherPublishers>1</IsCustomProcessingStepAllowedForOtherPublishers>
+  <ModernFlowType>0</ModernFlowType>
+  <PrimaryEntity>none</PrimaryEntity>
+  <LocalizedNames>
+    <LocalizedName languagecode="1033" description="WF01 - Post-Qualification Follow-Up" />
+  </LocalizedNames>
+  <Descriptions>
+    <Description languagecode="1033" description="Creates one Normal-priority post-qualification follow-up Task due 09:00 UTC next day with Active-unique vn_automationkey postqual:{LeadGUID}, then calls WF00-Notify." />
+  </Descriptions>
+</Workflow>

@@ -1,0 +1,11 @@
+<customapiresponseproperty uniquename="Result">
+  <description default="Stored vn_result choice value (100000000-100000005).">
+    <label description="Stored vn_result choice value (100000000-100000005)." languagecode="1033" />
+  </description>
+  <displayname default="Result">
+    <label description="Result" languagecode="1033" />
+  </displayname>
+  <iscustomizable>0</iscustomizable>
+  <name>vn_ManageDealApproval.Result</name>
+  <type>7</type>
+</customapiresponseproperty>

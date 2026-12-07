@@ -103,7 +103,7 @@ flowchart TB
 | **M2**    | **Model-Driven App, 13 Views, 4 Charts, 2 Dashboards & RBAC**                  | **Completed** | `m2-model-driven-crm`      |
 | **M3**    | **C# Custom APIs (`EXT10`–`12`), Guard Plug-ins (`PL01`–`03`) & Concurrency**  | **Completed** | `m3-transactional-crm`     |
 | **M4**    | **Read-Only `DealHealthPanel` PCF & Hosted 2-Screen Code App**                 | **Completed** | `m4-pcf-codeapp`           |
-| **M5**    | **Approval API (`EXT13`) & 4 Solution-Aware Cloud Flows (`WF00`–`04`)**        | Pending       | `m5-flows-approval`        |
+| **M5**    | **Approval API (`EXT13`) & 4 Solution-Aware Cloud Flows (`WF00`–`04`)**        | **Completed** | `m5-flows-approval`        |
 | **M6**    | **2 Published Copilot Studio Agents & 3 Agent Flows (`AF01`, `AF03`, `AF04`)** | Pending       | `m6-copilot-agents`        |
 | **M7**    | **3-Fact Power BI Import Model, 7 DAX Measures & `CRMViewer` RLS**             | Pending       | `m7-powerbi-analytics`     |
 | **M8**    | **Clean Target Import, End-to-End Verification & Release Handover**            | Pending       | `m8-final-release`         |
@@ -115,7 +115,7 @@ flowchart TB
 - [x] **M2 — Model-Driven CRM & Security:** `Sales A` and `Sales B` Business Units, `Sales Rep` / `Sales Manager` / `Sales Administrator` security roles (with verified baseline UCI app/chart privileges), `DM14` auditing governance, 8 forms, 13 system views (`V01`–`V03`, `V05`–`V06`, `V08`–`V11`, `V14`–`V17`), 4 charts, 2 six-slot dashboards, Opportunity BPF, 2 Guidance Business Rules, and command bar dialog wiring.
 - [x] **M3 — Transactional C# Extensibility:** Signed `.NET Framework 4.6.2` plug-in assembly (`VNEXT.CRM.Plugins.dll`, `103/103` xUnit tests) implementing locked `EXT10`/`EXT11`/`EXT12` Custom APIs (`33/33` non-customizable metadata components), `PL01`–`PL03` broad guards (`80` synchronous SDK steps with verified `PreImage`s & `F-02` BPF boundary), `RowVersion` + `vn_commandsequence` concurrency latch, `Scoped Internal Writer` (`SR03`, `28` least-privilege rights), 6 live-wired supported client web resources, and curated `EXT10`/`EXT11`/`EXT12` transactional showcase records.
 - [x] **M4 — Rich UI & Hosted Code App:** Deployed read-only `PCF01` (`vn_VNEXT.DealHealthPanel` v`1.0.1`, `22/22` unit tests, `0` lint errors, `15.8 KiB` zero-CDN bundle) bound to Opportunity Summary (`UX05`), and published solution-aware hosted two-screen Sales Rep Workbench Code App (`CA01` Today / `CA02` Qualify, `42/42` unit tests, 9 generated Dataverse table services + bound `EXT10` `vn_QualifyLead` metadata, `SR03/SR04` `systemuser` `eq-userid` verification with zero fallback, live verified across `Rep A1`, `Rep B1`, `Manager A`, and `Admin`).
-- [ ] **M5 — Cloud Flows & Commercial Approval:** `EXT13` (`Submit`, `RecordDecision`, `Cancel`) and 4 solution-aware flows (`WF00-Notify`, `WF01`, `WF02`, `WF04`) with real Approvals connector integration.
+- [x] **M5 — Cloud Flows & Commercial Approval:** Locked `EXT13` (`vn_ManageDealApproval`: `Submit`, `RecordDecision`, `Cancel`, `12/12` `IsCustomizable=false`, `108/108` xUnit tests), unlocked Model-Driven Deal Approval dialog (`vn_dlg_approval.html`), dedicated `Automation Worker` (`VNEXT Automation Worker`, `44` least-privilege rights, `vn_AutomationWorkerId`), 3 solution Connection References (`vn_cr_dataverse_worker`, `vn_cr_approvals_worker`, `vn_cr_office365_notify`), all 4 solution-aware cloud flows (`WF00-Notify`, `WF01`, `WF02`, `WF04`), live E2E proof with genuine human Manager decisions, and operational Failure & Recovery Runbook.
 - [ ] **M6 — Copilot Studio Agents:** Published Rep and Manager agents with authenticated end-user Dataverse tools (`AF01`, `AF03`, `AF04`) and prompt-injection/DNC safeguards.
 - [ ] **M7 — Power BI Analytics:** Three-fact Import `PBIX`, 7 DAX measures (`K01`–`K04`, `K06`, `K07`, `K11`), 2 visible + 1 drillthrough page, and verified `CRMViewer` RLS.
 - [ ] **M8 — Final Release & Handover:** Reproducible clean-environment import, positive/negative persona test evidence, and release runbook.
@@ -130,6 +130,7 @@ VNEXTInternshipCRM/
 │   ├── M2_Model_Driven_CRM.md
 │   ├── M3_Transactional_CRM.md     # M3 C# Custom APIs, 80 SDK steps, SR03 writer & verification
 │   ├── M4_PCF_and_Code_App.md      # M4 Read-Only PCF01 & Hosted Two-Screen Code App (CA01/CA02)
+│   ├── M5_Flows_and_Approval.md    # M5 EXT13, Automation Worker, 4 Cloud Flows (WF00-WF04) & Runbook
 │   └── DATA_INVENTORY.md           # Master live record inventory (Accounts, Contacts, Leads, Opps, Lines, BPFs, Products, Personas)
 ├── scripts/                        # PAC CLI export, unpack, pack, and solution-checker scripts
 │   └── sync-solution.ps1
@@ -154,7 +155,7 @@ VNEXTInternshipCRM/
 | `vn_StaleDays`        | Decimal |    `14` | UTC days without explicit business progress before an Open deal is flagged Stale |
 | `vn_EscalationDays`   | Decimal |     `7` | UTC days overdue before open work escalates to the owner's Manager               |
 
-*(In addition to the five fixed policy variables above, `VNEXTInternshipCRM` includes the per-environment `String` definition `vn_InternalWriterUserId` for the least-privilege `SR03` Scoped Internal Writer—a non-interactive Dataverse Application User backed by a zero-secret Entra ID App Registration under Power Platform Admin Center `Application users`, consuming zero paid seats; environment-specific values are bound per target environment and never hard-coded in source.)*
+*(In addition to the five fixed policy variables above, `VNEXTInternshipCRM` includes two per-environment `String` definitions—`vn_InternalWriterUserId` for the least-privilege `SR03` Scoped Internal Writer Application User, and `vn_AutomationWorkerId` for the dedicated `Automation Worker` user running the four cloud flows—plus three solution Connection References (`vn_cr_dataverse_worker`, `vn_cr_approvals_worker`, `vn_cr_office365_notify`). Environment-specific values are bound per target environment and never hard-coded in source.)*
 
 ### Reproducible CLI Commands
 

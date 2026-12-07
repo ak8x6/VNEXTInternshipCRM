@@ -1,0 +1,12 @@
+<customapirequestparameter uniquename="Outcome">
+  <description default="RecordDecision only: exact Approve or Reject outcome mapped server-side to vn_result.">
+    <label description="RecordDecision only: exact Approve or Reject outcome mapped server-side to vn_result." languagecode="1033" />
+  </description>
+  <displayname default="Outcome">
+    <label description="Outcome" languagecode="1033" />
+  </displayname>
+  <iscustomizable>0</iscustomizable>
+  <isoptional>1</isoptional>
+  <name>vn_ManageDealApproval.Outcome</name>
+  <type>10</type>
+</customapirequestparameter>

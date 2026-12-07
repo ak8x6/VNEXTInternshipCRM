@@ -1,0 +1,11 @@
+<customapiresponseproperty uniquename="RequestId">
+  <description default="Persisted Approval Request GUID.">
+    <label description="Persisted Approval Request GUID." languagecode="1033" />
+  </description>
+  <displayname default="Request ID">
+    <label description="Request ID" languagecode="1033" />
+  </displayname>
+  <iscustomizable>0</iscustomizable>
+  <name>vn_ManageDealApproval.RequestId</name>
+  <type>12</type>
+</customapiresponseproperty>

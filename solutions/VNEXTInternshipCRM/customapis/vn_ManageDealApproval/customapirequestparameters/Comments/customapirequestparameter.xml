@@ -1,0 +1,12 @@
+<customapirequestparameter uniquename="Comments">
+  <description default="Required nonblank trimmed comments for Reject; optional for Approve.">
+    <label description="Required nonblank trimmed comments for Reject; optional for Approve." languagecode="1033" />
+  </description>
+  <displayname default="Comments">
+    <label description="Comments" languagecode="1033" />
+  </displayname>
+  <iscustomizable>0</iscustomizable>
+  <isoptional>1</isoptional>
+  <name>vn_ManageDealApproval.Comments</name>
+  <type>10</type>
+</customapirequestparameter>
