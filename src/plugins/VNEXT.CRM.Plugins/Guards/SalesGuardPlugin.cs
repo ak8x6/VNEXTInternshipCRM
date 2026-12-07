@@ -200,6 +200,21 @@ namespace VNEXT.CRM.Plugins.Guards
             CrmSchema.ApprovalRequest.ResponseComments
         };
 
+        private static readonly HashSet<string> ApprovalExt13CancelUpdateAllowlist = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            CrmSchema.ApprovalRequest.Id,
+            CrmSchema.ApprovalRequest.Result
+        };
+
+        private static readonly HashSet<string> ApprovalExt13SubmitOwnerHandoffAllowlist = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            CrmSchema.ApprovalRequest.Id,
+            CrmSchema.ApprovalRequest.OwnerId,
+            "owninguser",
+            "owningteam",
+            "owningbusinessunit"
+        };
+
         private static readonly HashSet<string> BpfExt10CreateAllowlist = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             CrmSchema.Bpf.Id,
@@ -1235,11 +1250,17 @@ namespace VNEXT.CRM.Plugins.Guards
                 {
                     var target = isCreateMsg ? GetTargetEntity(context) : GetSingleTargetEntityOrNull(context);
                     var targetOpp = target != null ? target.GetAttributeValue<EntityReference>(CrmSchema.ApprovalRequest.Opportunity) : null;
-                    if (!string.Equals(scope.SubOperation, "Submit", StringComparison.OrdinalIgnoreCase)
+                    var targetResult = target != null ? GetOptionSetInt(target, CrmSchema.ApprovalRequest.Result) : null;
+                    if (!string.Equals(scope.SubOperation, "Submit", StringComparison.Ordinal)
+                        || target == null
                         || targetOpp == null
-                        || targetOpp.Id != scope.BoundEntityId)
+                        || targetOpp.Id != scope.BoundEntityId
+                        || targetResult != CrmSchema.ApprovalRequest.ResultValues.Pending
+                        || (target.Contains(CrmSchema.ApprovalRequest.Responder) && target[CrmSchema.ApprovalRequest.Responder] != null)
+                        || (target.Contains(CrmSchema.ApprovalRequest.RespondedOn) && target[CrmSchema.ApprovalRequest.RespondedOn] != null)
+                        || (target.Contains(CrmSchema.ApprovalRequest.ResponseComments) && target[CrmSchema.ApprovalRequest.ResponseComments] != null))
                     {
-                        CrmError.Throw(CrmError.CRM013, "Approval Request creation is only permitted during EXT13 Submit for the bound Opportunity.", correlationId);
+                        CrmError.Throw(CrmError.CRM013, "Approval Request creation is only permitted as Pending during EXT13 Submit for the bound Opportunity.", correlationId);
                     }
 
                     return;
@@ -1248,65 +1269,144 @@ namespace VNEXT.CRM.Plugins.Guards
                 if (string.Equals(message, "Assign", StringComparison.OrdinalIgnoreCase))
                 {
                     var targetRef = GetTargetReference(context);
-                    if (!string.Equals(scope.SubOperation, "Submit", StringComparison.OrdinalIgnoreCase) || targetRef == null)
+                    var assigneeRef = context.InputParameters != null && context.InputParameters.Contains("Assignee")
+                        ? context.InputParameters["Assignee"] as EntityReference
+                        : null;
+                    if (!string.Equals(scope.SubOperation, "Submit", StringComparison.Ordinal) || targetRef == null)
                     {
                         CrmError.Throw(CrmError.CRM013, "Approval Request assignment is only permitted during EXT13 Submit.", correlationId);
                     }
 
-                    var existing = LoadExistingEntity(
+                    VerifyExt13ApprovalOwnerTransfer(
                         context,
-                        CrmSchema.Entities.ApprovalRequest,
                         targetRef.Id,
-                        new[] { CrmSchema.ApprovalRequest.Opportunity },
+                        assigneeRef,
+                        scope,
                         allowPreImage: true,
                         writerReadService,
-                        correlationId,
-                        CrmError.CRM013);
-
-                    var existingOpp = existing.GetAttributeValue<EntityReference>(CrmSchema.ApprovalRequest.Opportunity);
-                    if (existingOpp == null || existingOpp.Id != scope.BoundEntityId)
-                    {
-                        CrmError.Throw(CrmError.CRM013, "Approval Request does not belong to the bound Opportunity.", correlationId);
-                    }
-
+                        correlationId);
                     return;
                 }
 
                 if (isUpdateMsg || isUpdateMultipleMsg)
                 {
                     var target = isUpdateMsg ? GetTargetEntity(context) : GetSingleTargetEntityOrNull(context);
-                    bool isDecisionOrCancel = string.Equals(scope.SubOperation, "RecordDecision", StringComparison.OrdinalIgnoreCase)
-                        || string.Equals(scope.SubOperation, "Cancel", StringComparison.OrdinalIgnoreCase);
-
-                    if (!isDecisionOrCancel
-                        || target == null
-                        || !AreAllAttributesAllowedWithPlatformSafe(target, ApprovalExt13UpdateAllowlist))
+                    if (target == null)
                     {
-                        CrmError.Throw(CrmError.CRM013, "Approval Request update under EXT13 is not authorized for this operation or attribute set.", correlationId);
+                        CrmError.Throw(CrmError.CRM013, "Approval Request update under EXT13 is missing a single target entity.", correlationId);
                     }
 
                     var reqId = target.Id != Guid.Empty ? target.Id : context.PrimaryEntityId;
+
+                    if (string.Equals(scope.SubOperation, "Submit", StringComparison.Ordinal))
+                    {
+                        if (!AreAllAttributesAllowedWithPlatformSafe(target, ApprovalExt13SubmitOwnerHandoffAllowlist)
+                            || !target.Contains(CrmSchema.ApprovalRequest.OwnerId))
+                        {
+                            CrmError.Throw(CrmError.CRM013, "Approval Request update during EXT13 Submit may only assign ownership to the deal owner.", correlationId);
+                        }
+
+                        var newOwnerRef = target.GetAttributeValue<EntityReference>(CrmSchema.ApprovalRequest.OwnerId);
+                        VerifyExt13ApprovalOwnerTransfer(
+                            context,
+                            reqId,
+                            newOwnerRef,
+                            scope,
+                            allowPreImage: isUpdateMsg,
+                            writerReadService,
+                            correlationId);
+                        return;
+                    }
+
                     var existing = LoadExistingEntity(
                         context,
                         CrmSchema.Entities.ApprovalRequest,
                         reqId,
-                        new[] { CrmSchema.ApprovalRequest.Opportunity },
+                        new[] { CrmSchema.ApprovalRequest.Opportunity, CrmSchema.ApprovalRequest.Result },
                         allowPreImage: isUpdateMsg,
                         writerReadService,
                         correlationId,
                         CrmError.CRM013);
 
                     var existingOpp = existing.GetAttributeValue<EntityReference>(CrmSchema.ApprovalRequest.Opportunity);
-                    if (existingOpp == null || existingOpp.Id != scope.BoundEntityId)
+                    var existingResult = GetOptionSetInt(existing, CrmSchema.ApprovalRequest.Result);
+                    var newResult = GetOptionSetInt(target, CrmSchema.ApprovalRequest.Result);
+
+                    if (existingOpp == null
+                        || existingOpp.Id != scope.BoundEntityId
+                        || existingResult != CrmSchema.ApprovalRequest.ResultValues.Pending)
                     {
-                        CrmError.Throw(CrmError.CRM013, "Approval Request does not belong to the bound Opportunity.", correlationId);
+                        CrmError.Throw(CrmError.CRM013, "EXT13 may only update a Pending Approval Request belonging to the bound Opportunity.", correlationId);
                     }
 
-                    return;
+                    if (string.Equals(scope.SubOperation, "RecordDecision", StringComparison.Ordinal))
+                    {
+                        if (!AreAllAttributesAllowedWithPlatformSafe(target, ApprovalExt13UpdateAllowlist)
+                            || (newResult != CrmSchema.ApprovalRequest.ResultValues.Approved
+                                && newResult != CrmSchema.ApprovalRequest.ResultValues.Rejected))
+                        {
+                            CrmError.Throw(CrmError.CRM013, "EXT13 RecordDecision may only transition a Pending Request to Approved or Rejected with allowed decision fields.", correlationId);
+                        }
+
+                        return;
+                    }
+
+                    if (string.Equals(scope.SubOperation, "Cancel", StringComparison.Ordinal))
+                    {
+                        if (!AreAllAttributesAllowedWithPlatformSafe(target, ApprovalExt13CancelUpdateAllowlist)
+                            || newResult != CrmSchema.ApprovalRequest.ResultValues.Cancelled)
+                        {
+                            CrmError.Throw(CrmError.CRM013, "EXT13 Cancel may only transition a Pending Request to Cancelled.", correlationId);
+                        }
+
+                        return;
+                    }
+
+                    CrmError.Throw(CrmError.CRM013, "Approval Request update under EXT13 is not authorized for this operation or attribute set.", correlationId);
                 }
             }
 
             CrmError.Throw(CrmError.CRM013, "Approval Request mutation is not authorized under this execution scope.", correlationId);
+        }
+
+        private static void VerifyExt13ApprovalOwnerTransfer(
+            IPluginExecutionContext context,
+            Guid requestId,
+            EntityReference newOwnerRef,
+            TrustedApiScope scope,
+            bool allowPreImage,
+            IOrganizationService writerReadService,
+            Guid correlationId)
+        {
+            if (requestId == Guid.Empty || newOwnerRef == null || newOwnerRef.Id == Guid.Empty)
+            {
+                CrmError.Throw(CrmError.CRM013, "Approval Request ownership transfer target or owner is invalid.", correlationId);
+            }
+
+            var existing = LoadExistingEntity(
+                context,
+                CrmSchema.Entities.ApprovalRequest,
+                requestId,
+                new[] { CrmSchema.ApprovalRequest.Opportunity, CrmSchema.ApprovalRequest.DealOwner },
+                allowPreImage: allowPreImage,
+                writerReadService,
+                correlationId,
+                CrmError.CRM013);
+
+            var existingOpp = existing.GetAttributeValue<EntityReference>(CrmSchema.ApprovalRequest.Opportunity);
+            if (existingOpp == null || existingOpp.Id != scope.BoundEntityId)
+            {
+                CrmError.Throw(CrmError.CRM013, "Approval Request does not belong to the bound Opportunity.", correlationId);
+            }
+
+            var dealOwnerRef = existing.GetAttributeValue<EntityReference>(CrmSchema.ApprovalRequest.DealOwner);
+            if (dealOwnerRef == null
+                || dealOwnerRef.Id == Guid.Empty
+                || newOwnerRef.Id != dealOwnerRef.Id
+                || !string.Equals(newOwnerRef.LogicalName, dealOwnerRef.LogicalName, StringComparison.OrdinalIgnoreCase))
+            {
+                CrmError.Throw(CrmError.CRM013, "EXT13 Submit may only assign Approval Request ownership to the immutable Deal Owner.", correlationId);
+            }
         }
 
         private static void HandleOpportunitySalesProcess(

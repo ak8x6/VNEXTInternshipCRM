@@ -484,7 +484,8 @@ namespace VNEXT.CRM.Plugins.Tests
             Entity approvalRequest,
             bool approverDisabled,
             Guid approverBuId,
-            Guid ownerBuId)
+            Guid ownerBuId,
+            bool approverHasSalesManagerRole = true)
         {
             return new RecordingOrganizationService
             {
@@ -514,6 +515,16 @@ namespace VNEXT.CRM.Plugins.Tests
                     }
 
                     return null;
+                },
+                OnRetrieveMultiple = q =>
+                {
+                    var qe = q as QueryExpression;
+                    if (qe != null && qe.EntityName == CrmSchema.Entities.Role && approverHasSalesManagerRole)
+                    {
+                        return new EntityCollection(new[] { new Entity(CrmSchema.Entities.Role, Guid.NewGuid()) });
+                    }
+
+                    return new EntityCollection();
                 }
             };
         }

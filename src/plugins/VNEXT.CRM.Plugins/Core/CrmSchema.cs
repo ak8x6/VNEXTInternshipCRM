@@ -35,6 +35,7 @@ namespace VNEXT.CRM.Plugins.Core
             public const string SalesManager = "Sales Manager";
             public const string SalesAdministrator = "Sales Administrator";
             public const string InternalWriter = "VNEXT Internal CRM Writer";
+            public const string AutomationWorker = "VNEXT Automation Worker";
         }
 
         public static class EnvVars
@@ -45,6 +46,7 @@ namespace VNEXT.CRM.Plugins.Core
             public const string StaleDays = "vn_StaleDays";
             public const string EscalationDays = "vn_EscalationDays";
             public const string InternalWriterUserId = "vn_InternalWriterUserId";
+            public const string AutomationWorkerId = "vn_AutomationWorkerId";
         }
 
         public static class Apis
@@ -528,6 +530,7 @@ namespace VNEXT.CRM.Plugins.Core
             public const string EnvVarDefaultValue = "defaultvalue";
             public const string EnvVarValue = "value";
             public const string SystemUserId = "systemuserid";
+            public const string AzureActiveDirectoryObjectId = "azureactivedirectoryobjectid";
             public const string BusinessUnitId = "businessunitid";
             public const string ParentSystemUserId = "parentsystemuserid";
             public const string IsDisabled = "isdisabled";

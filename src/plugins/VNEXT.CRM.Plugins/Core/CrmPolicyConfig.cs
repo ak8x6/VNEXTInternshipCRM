@@ -21,6 +21,7 @@ namespace VNEXT.CRM.Plugins.Core
         public int StaleDays { get; }
         public int EscalationDays { get; }
         public Guid? InternalWriterUserId { get; }
+        public Guid? AutomationWorkerId { get; }
         public Guid BaseCurrencyId { get; }
 
         public CrmPolicyConfig(
@@ -30,7 +31,8 @@ namespace VNEXT.CRM.Plugins.Core
             int staleDays,
             int escalationDays,
             Guid? internalWriterUserId,
-            Guid baseCurrencyId)
+            Guid baseCurrencyId,
+            Guid? automationWorkerId = null)
         {
             ApprovalAmount = approvalAmount;
             ApprovalDiscount = approvalDiscount;
@@ -38,10 +40,14 @@ namespace VNEXT.CRM.Plugins.Core
             StaleDays = staleDays;
             EscalationDays = escalationDays;
             InternalWriterUserId = internalWriterUserId;
+            AutomationWorkerId = automationWorkerId;
             BaseCurrencyId = baseCurrencyId;
         }
 
-        public static CrmPolicyConfig CreateDefaults(Guid baseCurrencyId, Guid? internalWriterUserId = null)
+        public static CrmPolicyConfig CreateDefaults(
+            Guid baseCurrencyId,
+            Guid? internalWriterUserId = null,
+            Guid? automationWorkerId = null)
         {
             return new CrmPolicyConfig(
                 DefaultApprovalAmount,
@@ -50,7 +56,8 @@ namespace VNEXT.CRM.Plugins.Core
                 DefaultStaleDays,
                 DefaultEscalationDays,
                 internalWriterUserId,
-                baseCurrencyId);
+                baseCurrencyId,
+                automationWorkerId);
         }
     }
 
@@ -63,7 +70,8 @@ namespace VNEXT.CRM.Plugins.Core
             CrmSchema.EnvVars.MaxDiscount,
             CrmSchema.EnvVars.StaleDays,
             CrmSchema.EnvVars.EscalationDays,
-            CrmSchema.EnvVars.InternalWriterUserId
+            CrmSchema.EnvVars.InternalWriterUserId,
+            CrmSchema.EnvVars.AutomationWorkerId
         };
 
         public static CrmPolicyConfig Load(IOrganizationService service, Guid correlationId)
@@ -155,22 +163,15 @@ namespace VNEXT.CRM.Plugins.Core
                 CrmError.Throw(CrmError.CRM008, "Policy vn_EscalationDays must be a positive whole number.", correlationId);
             }
 
-            Guid? internalWriterUserId = null;
-            string rawWriterId;
-            if (lookup.TryGetValue(CrmSchema.EnvVars.InternalWriterUserId, out rawWriterId)
-                && !string.IsNullOrWhiteSpace(rawWriterId))
-            {
-                Guid parsedGuid;
-                if (!Guid.TryParse(rawWriterId.Trim(), out parsedGuid))
-                {
-                    CrmError.Throw(CrmError.CRM008, "Configuration vn_InternalWriterUserId is not a valid GUID.", correlationId);
-                }
+            Guid? internalWriterUserId = ParseOptionalGuid(
+                lookup,
+                CrmSchema.EnvVars.InternalWriterUserId,
+                correlationId);
 
-                if (parsedGuid != Guid.Empty)
-                {
-                    internalWriterUserId = parsedGuid;
-                }
-            }
+            Guid? automationWorkerId = ParseOptionalGuid(
+                lookup,
+                CrmSchema.EnvVars.AutomationWorkerId,
+                correlationId);
 
             return new CrmPolicyConfig(
                 approvalAmount,
@@ -179,7 +180,31 @@ namespace VNEXT.CRM.Plugins.Core
                 staleDays,
                 escalationDays,
                 internalWriterUserId,
-                baseCurrencyId);
+                baseCurrencyId,
+                automationWorkerId);
+        }
+
+        private static Guid? ParseOptionalGuid(
+            IDictionary<string, string> lookup,
+            string key,
+            Guid correlationId)
+        {
+            string raw;
+            if (!lookup.TryGetValue(key, out raw) || string.IsNullOrWhiteSpace(raw))
+            {
+                return null;
+            }
+
+            Guid parsedGuid;
+            if (!Guid.TryParse(raw.Trim(), out parsedGuid))
+            {
+                CrmError.Throw(
+                    CrmError.CRM008,
+                    string.Format("Configuration {0} is not a valid GUID.", key),
+                    correlationId);
+            }
+
+            return parsedGuid == Guid.Empty ? (Guid?)null : parsedGuid;
         }
 
         private static Dictionary<string, string> LoadRawEnvironmentVariables(IOrganizationService service)

@@ -249,6 +249,11 @@ namespace VNEXT.CRM.Plugins.Tests
                         return new EntityCollection(new[] { bpfInstance });
                     }
 
+                    if (qe != null && qe.EntityName == CrmSchema.Entities.Role)
+                    {
+                        return new EntityCollection(new[] { new Entity(CrmSchema.Entities.Role, Guid.NewGuid()) });
+                    }
+
                     return new EntityCollection();
                 }
             };

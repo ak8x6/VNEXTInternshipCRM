@@ -191,6 +191,66 @@ namespace VNEXT.CRM.Plugins.Services
             }
         }
 
+        public static Entity RetrieveEnabledUserByEntraId(
+            IOrganizationService service,
+            Guid entraObjectId,
+            Guid correlationId)
+        {
+            if (service == null || entraObjectId == Guid.Empty)
+            {
+                CrmError.Throw(CrmError.CRM013, "Responder Entra identity could not be verified.", correlationId);
+            }
+
+            try
+            {
+                var query = new QueryExpression(CrmSchema.Entities.SystemUser)
+                {
+                    ColumnSet = new ColumnSet(
+                        CrmSchema.Platform.SystemUserId,
+                        CrmSchema.Platform.AzureActiveDirectoryObjectId,
+                        CrmSchema.Platform.IsDisabled,
+                        CrmSchema.Platform.BusinessUnitId,
+                        CrmSchema.Platform.ParentSystemUserId,
+                        SystemUserFullNameAttribute),
+                    TopCount = 2,
+                    NoLock = true
+                };
+
+                query.Criteria.AddCondition(
+                    CrmSchema.Platform.AzureActiveDirectoryObjectId,
+                    ConditionOperator.Equal,
+                    entraObjectId);
+
+                var results = service.RetrieveMultiple(query);
+                if (results == null || results.Entities == null || results.Entities.Count != 1)
+                {
+                    CrmError.Throw(
+                        CrmError.CRM013,
+                        "Responder Entra identity does not match a unique enabled Dataverse user.",
+                        correlationId);
+                }
+
+                var user = results.Entities[0];
+                if (user == null || user.GetAttributeValue<bool?>(CrmSchema.Platform.IsDisabled) == true)
+                {
+                    CrmError.Throw(
+                        CrmError.CRM013,
+                        "Responder user account is disabled or unavailable.",
+                        correlationId);
+                }
+
+                return user;
+            }
+            catch (FaultException<OrganizationServiceFault>)
+            {
+                CrmError.Throw(
+                    CrmError.CRM013,
+                    "Responder Entra identity could not be verified.",
+                    correlationId);
+                return null;
+            }
+        }
+
         public static bool UserHasRole(IOrganizationService service, Guid userId, string roleName)
         {
             if (service == null || userId == Guid.Empty || string.IsNullOrWhiteSpace(roleName))

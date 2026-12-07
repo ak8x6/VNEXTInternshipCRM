@@ -277,6 +277,24 @@ namespace VNEXT.CRM.Plugins.Services
                     "Approval Request approver does not belong to the deal owner's business unit.",
                     correlationId);
             }
+
+            try
+            {
+                if (!AuthorizationService.UserHasRole(readerService, approver.Id, CrmSchema.Roles.SalesManager))
+                {
+                    CrmError.Throw(
+                        CrmError.CRM012,
+                        "Approval Request approver does not hold the required Sales Manager role.",
+                        correlationId);
+                }
+            }
+            catch (FaultException<OrganizationServiceFault>)
+            {
+                CrmError.Throw(
+                    CrmError.CRM012,
+                    "Unable to verify Approval Request approver Sales Manager role.",
+                    correlationId);
+            }
         }
     }
 }
