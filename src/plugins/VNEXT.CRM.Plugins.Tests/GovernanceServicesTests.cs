@@ -424,6 +424,11 @@ namespace VNEXT.CRM.Plugins.Tests
                 BuildWonReaderService(validReq, approverDisabled: false, approverBuId: SalesBBuId, ownerBuId: SalesABuId),
                 opp, 50000.00m, 5.00m, DefaultConfig, CorrelationId));
 
+            // Approver lacking Sales Manager role -> CRM012
+            AssertCrmError(CrmError.CRM012, () => ApprovalGovernanceService.ValidateCurrentApprovalForWon(
+                BuildWonReaderService(validReq, approverDisabled: false, approverBuId: SalesABuId, ownerBuId: SalesABuId, approverHasSalesManagerRole: false),
+                opp, 50000.00m, 5.00m, DefaultConfig, CorrelationId));
+
             // Retrieve fault on ApprovalRequest -> CRM012
             var faultingReader = new RecordingOrganizationService
             {

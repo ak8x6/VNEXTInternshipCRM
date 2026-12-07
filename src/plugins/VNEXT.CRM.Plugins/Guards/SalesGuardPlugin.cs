@@ -1388,7 +1388,7 @@ namespace VNEXT.CRM.Plugins.Guards
                 CrmSchema.Entities.ApprovalRequest,
                 requestId,
                 new[] { CrmSchema.ApprovalRequest.Opportunity, CrmSchema.ApprovalRequest.DealOwner },
-                allowPreImage: allowPreImage,
+                allowPreImage: false,
                 writerReadService,
                 correlationId,
                 CrmError.CRM013);

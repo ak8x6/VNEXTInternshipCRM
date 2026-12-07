@@ -567,6 +567,64 @@ namespace VNEXT.CRM.Plugins.Tests
             AssertCrmError(CrmError.CRM013, () => RunPlugin(
                 CreateNestedContext(CrmSchema.Entities.ApprovalRequest, "Update", new ParameterCollection { { "Target", forgeApproved } }, ext12Parent, asWriter: true),
                 caller, writerPending));
+
+            // EXT13 Submit: Pending Create & owner handoff to DealOwner allowed; non-Pending Create or wrong owner blocked
+            var ext13SubmitParent = CreateApiParent(CrmSchema.Apis.ManageDealApproval, CrmSchema.Entities.Opportunity, OppId, CrmSchema.Apis.Params.Operation, "Submit");
+            var validSubmitCreate = new Entity(CrmSchema.Entities.ApprovalRequest, ApprovalId);
+            validSubmitCreate[CrmSchema.ApprovalRequest.Opportunity] = new EntityReference(CrmSchema.Entities.Opportunity, OppId);
+            validSubmitCreate[CrmSchema.ApprovalRequest.Result] = new OptionSetValue(CrmSchema.ApprovalRequest.ResultValues.Pending);
+            RunPlugin(
+                CreateNestedContext(CrmSchema.Entities.ApprovalRequest, "Create", new ParameterCollection { { "Target", validSubmitCreate } }, ext13SubmitParent, asWriter: true),
+                caller, writerPending);
+
+            var forgedApprovedCreate = new Entity(CrmSchema.Entities.ApprovalRequest, ApprovalId);
+            forgedApprovedCreate[CrmSchema.ApprovalRequest.Opportunity] = new EntityReference(CrmSchema.Entities.Opportunity, OppId);
+            forgedApprovedCreate[CrmSchema.ApprovalRequest.Result] = new OptionSetValue(CrmSchema.ApprovalRequest.ResultValues.Approved);
+            AssertCrmError(CrmError.CRM013, () => RunPlugin(
+                CreateNestedContext(CrmSchema.Entities.ApprovalRequest, "Create", new ParameterCollection { { "Target", forgedApprovedCreate } }, ext13SubmitParent, asWriter: true),
+                caller, writerPending));
+
+            var pendingWithOwner = new Entity(CrmSchema.Entities.ApprovalRequest, ApprovalId);
+            pendingWithOwner[CrmSchema.ApprovalRequest.Opportunity] = new EntityReference(CrmSchema.Entities.Opportunity, OppId);
+            pendingWithOwner[CrmSchema.ApprovalRequest.Result] = new OptionSetValue(CrmSchema.ApprovalRequest.ResultValues.Pending);
+            pendingWithOwner[CrmSchema.ApprovalRequest.DealOwner] = new EntityReference(CrmSchema.Entities.SystemUser, CallerUserId);
+            var writerSubmitOwner = CreateBaseService(onRetrieve: (e, id, c) =>
+                e == CrmSchema.Entities.ApprovalRequest && id == ApprovalId ? pendingWithOwner : null);
+
+            var validOwnerHandoff = new Entity(CrmSchema.Entities.ApprovalRequest, ApprovalId);
+            validOwnerHandoff[CrmSchema.ApprovalRequest.OwnerId] = new EntityReference(CrmSchema.Entities.SystemUser, CallerUserId);
+            RunPlugin(
+                CreateNestedContext(CrmSchema.Entities.ApprovalRequest, "Update", new ParameterCollection { { "Target", validOwnerHandoff } }, ext13SubmitParent, asWriter: true),
+                caller, writerSubmitOwner);
+
+            var wrongOwnerHandoff = new Entity(CrmSchema.Entities.ApprovalRequest, ApprovalId);
+            wrongOwnerHandoff[CrmSchema.ApprovalRequest.OwnerId] = new EntityReference(CrmSchema.Entities.SystemUser, OtherUserId);
+            AssertCrmError(CrmError.CRM013, () => RunPlugin(
+                CreateNestedContext(CrmSchema.Entities.ApprovalRequest, "Update", new ParameterCollection { { "Target", wrongOwnerHandoff } }, ext13SubmitParent, asWriter: true),
+                caller, writerSubmitOwner));
+
+            // EXT13 RecordDecision: Pending -> Approved allowed; Rejected -> Approved blocked
+            var ext13DecisionParent = CreateApiParent(CrmSchema.Apis.ManageDealApproval, CrmSchema.Entities.Opportunity, OppId, CrmSchema.Apis.Params.Operation, "RecordDecision");
+            RunPlugin(
+                CreateNestedContext(CrmSchema.Entities.ApprovalRequest, "Update", new ParameterCollection { { "Target", forgeApproved } }, ext13DecisionParent, asWriter: true),
+                caller, writerPending);
+            AssertCrmError(CrmError.CRM013, () => RunPlugin(
+                CreateNestedContext(CrmSchema.Entities.ApprovalRequest, "Update", new ParameterCollection { { "Target", forgeApproved } }, ext13DecisionParent, asWriter: true),
+                caller, writerRejected));
+
+            // EXT13 Cancel: Pending -> Cancelled allowed; Rejected -> Cancelled or Approved under Cancel blocked
+            var ext13CancelParent = CreateApiParent(CrmSchema.Apis.ManageDealApproval, CrmSchema.Entities.Opportunity, OppId, CrmSchema.Apis.Params.Operation, "Cancel");
+            var cancelPatch = new Entity(CrmSchema.Entities.ApprovalRequest, ApprovalId);
+            cancelPatch[CrmSchema.ApprovalRequest.Result] = new OptionSetValue(CrmSchema.ApprovalRequest.ResultValues.Cancelled);
+            RunPlugin(
+                CreateNestedContext(CrmSchema.Entities.ApprovalRequest, "Update", new ParameterCollection { { "Target", cancelPatch } }, ext13CancelParent, asWriter: true),
+                caller, writerPending);
+            AssertCrmError(CrmError.CRM013, () => RunPlugin(
+                CreateNestedContext(CrmSchema.Entities.ApprovalRequest, "Update", new ParameterCollection { { "Target", cancelPatch } }, ext13CancelParent, asWriter: true),
+                caller, writerRejected));
+            AssertCrmError(CrmError.CRM013, () => RunPlugin(
+                CreateNestedContext(CrmSchema.Entities.ApprovalRequest, "Update", new ParameterCollection { { "Target", forgeApproved } }, ext13CancelParent, asWriter: true),
+                caller, writerPending));
         }
 
         [Fact]
